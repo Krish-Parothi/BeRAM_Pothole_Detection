@@ -1,0 +1,32 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+.vite/
+*.tsbuildinfo
+
+# Large raw datasets & intermediate training runs
+datasets/
+runs/
+*.mp4
+*.mov
+
+# Local runtime DB & uploads
+backend/data/
+*.db
+*.sqlite3
+
+# Environment / OS
+.env
+.env.local
+.DS_Store
+Thumbs.db
+

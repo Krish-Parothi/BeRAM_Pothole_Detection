@@ -74,8 +74,8 @@ def build_test_predictions_collage(
     rows: int = 2,
 ) -> None:
     """Create val_predictions.jpg showing test images with predicted segmentation masks."""
-    pothole_imgs = [p for p in test_images if p.name.startswith("pothole_")]
-    crack_imgs = [p for p in test_images if not p.name.startswith("pothole_")]
+    pothole_imgs = [p for p in test_images if p.name.startswith(("pothole_", "kb_"))]
+    crack_imgs = [p for p in test_images if p.name.startswith(("c500_", "dc_"))]
     half = (cols * rows) // 2
     selected = pothole_imgs[:half] + crack_imgs[: (cols * rows - half)]
     if len(selected) < cols * rows:
@@ -84,7 +84,7 @@ def build_test_predictions_collage(
     tiles: list[np.ndarray] = []
     tile_w, tile_h = 512, 512
     for img_path in selected:
-        res = model.predict(str(img_path), imgsz=imgsz, conf=conf, device=device, verbose=False)[0]
+        res = model.predict(str(img_path), imgsz=imgsz, conf=conf, iou=0.60, device=device, verbose=False)[0]
         plotted = res.plot(boxes=True, masks=True, labels=True)
         tiles.append(cv2.resize(plotted, (tile_w, tile_h)))
 

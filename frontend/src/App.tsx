@@ -1,123 +1,181 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { NavLink, Route, Routes } from "react-router-dom";
-import { Camera, Cpu, MapPin } from "lucide-react";
-
-interface HealthStatus {
-  status: string;
-  model_loaded: boolean;
-  weights_path: string;
-  cuda_available: boolean;
-  device: string;
-  gpu_name: string | null;
-  torch_version: string;
-  cuda_version: string | null;
-}
-
-function DashboardPlaceholder({
-  health,
-  error,
-}: {
-  health: HealthStatus | null;
-  error: string | null;
-}) {
-  return (
-    <div className="card">
-      <h2>System Status &amp; Dashboard Setup</h2>
-      <p style={{ color: "#94a3b8", fontSize: "0.92rem" }}>
-        Client-server foundation is connected. Map dashboard and image upload UI
-        will be built here after model training &amp; core API setup.
-      </p>
-
-      {error && (
-        <p className="badge-err" style={{ marginTop: "0.85rem" }}>
-          Backend unreachable: {error}
-        </p>
-      )}
-
-      {health && (
-        <div className="status-grid">
-          <div className="stat-box">
-            <div className="stat-label">API Status</div>
-            <div className="stat-value badge-ok">{health.status.toUpperCase()}</div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">Compute Device</div>
-            <div className={`stat-value ${health.cuda_available ? "badge-ok" : "badge-warn"}`}>
-              {health.cuda_available
-                ? `CUDA (${health.gpu_name ?? health.device})`
-                : "CPU"}
-            </div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">PyTorch / CUDA</div>
-            <div className="stat-value">
-              {health.torch_version} {health.cuda_version ? `(cu${health.cuda_version})` : ""}
-            </div>
-          </div>
-          <div className="stat-box">
-            <div className="stat-label">Segmentation Weights</div>
-            <div className={`stat-value ${health.model_loaded ? "badge-ok" : "badge-warn"}`}>
-              {health.model_loaded ? "Loaded (best.pt)" : "Pending training"}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function ScannerPlaceholder() {
-  return (
-    <div className="card">
-      <h2>Live Phone Camera Scanner</h2>
-      <p style={{ color: "#94a3b8", fontSize: "0.92rem" }}>
-        Live rear camera stream, mask overlay, GPS tracking, severity scoring,
-        and duplicate suppression will live on this route.
-      </p>
-    </div>
-  );
-}
+import { Camera, CloudOff, ImagePlus, MapPin, Radar } from "lucide-react";
+import DashboardPage from "./pages/DashboardPage";
+import LiveScanPage from "./pages/LiveScanPage";
+import UploadInspectPage from "./pages/UploadInspectPage";
+import type { HealthStatus, RoadReport } from "./types";
+import { loadOfflineQueue } from "./utils/geo";
 
 export default function App() {
   const [health, setHealth] = useState<HealthStatus | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [reports, setReports] = useState<RoadReport[]>([]);
+  const [wsConnected, setWsConnected] = useState(false);
+  const [offlineCount, setOfflineCount] = useState(() => loadOfflineQueue().length);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => {
+      setToast((curr) => (curr === msg ? null : curr));
+    }, 3500);
+  }, []);
+
+  const fetchReports = useCallback(async () => {
+    try {
+      const res = await fetch("/api/reports");
+      if (!res.ok) return;
+      const data = await res.json();
+      setReports(data.reports || []);
+    } catch {
+      // Ignore transient network errors
+    }
+  }, []);
 
   useEffect(() => {
     fetch("/api/health")
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<HealthStatus>;
-      })
-      .then(setHealth)
-      .catch((err: Error) => setError(err.message));
-  }, []);
+      .then((r) => (r.ok ? (r.json() as Promise<HealthStatus>) : null))
+      .then((d) => d && setHealth(d))
+      .catch(() => null);
+    void fetchReports();
+  }, [fetchReports]);
+
+  // Live dashboard WebSocket for zero-refresh pin updates
+  useEffect(() => {
+    let ws: WebSocket | null = null;
+    let retryTimer: number | null = null;
+    let disposed = false;
+
+    const connect = () => {
+      if (disposed) return;
+      const proto = window.location.protocol === "https:" ? "wss" : "ws";
+      ws = new WebSocket(`${proto}://${window.location.host}/ws/dashboard`);
+
+      ws.onopen = () => setWsConnected(true);
+      ws.onclose = () => {
+        setWsConnected(false);
+        if (!disposed) {
+          retryTimer = window.setTimeout(connect, 2500);
+        }
+      };
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === "new_report" && msg.report) {
+          const rep = msg.report as RoadReport;
+          setReports((prev) =>
+            prev.some((p) => p.id === rep.id) ? prev : [rep, ...prev]
+          );
+          showToast(`New ${rep.severity} ${rep.defect_type} pinned!`);
+        } else if (msg.type === "delete_report" && msg.id) {
+          setReports((prev) => prev.filter((p) => p.id !== msg.id));
+        } else if (msg.type === "clear_reports") {
+          setReports([]);
+        }
+      };
+    };
+
+    connect();
+    return () => {
+      disposed = true;
+      if (retryTimer) window.clearTimeout(retryTimer);
+      ws?.close();
+    };
+  }, [showToast]);
+
+  const handleClearAll = async () => {
+    await fetch("/api/reports", { method: "DELETE" });
+    setReports([]);
+  };
+
+  const handleDeleteOne = async (id: string) => {
+    await fetch(`/api/reports/${id}`, { method: "DELETE" });
+    setReports((prev) => prev.filter((p) => p.id !== id));
+  };
 
   return (
     <div className="app-shell">
       <header className="topbar">
-        <div className="brand">
-          <Cpu size={20} color="#38bdf8" />
-          <span>BeRAM Road Inspector</span>
+        <div className="topbar-inner">
+          <NavLink to="/" className="brand">
+            <div className="brand-icon">
+              <Radar size={20} />
+            </div>
+            <div>
+              <div className="brand-title">BeRAM RoadAI</div>
+              <div className="brand-sub">YOLOv8s-seg Pothole &amp; Crack Inspector</div>
+            </div>
+          </NavLink>
+
+          <nav className="segmented-nav" aria-label="Main navigation">
+            <NavLink to="/" end className={({ isActive }) => `seg-link ${isActive ? "active" : ""}`}>
+              <MapPin size={15} />
+              <span>Map Dashboard</span>
+            </NavLink>
+            <NavLink to="/scan" className={({ isActive }) => `seg-link ${isActive ? "active" : ""}`}>
+              <Camera size={15} />
+              <span>Live Camera</span>
+            </NavLink>
+            <NavLink to="/upload" className={({ isActive }) => `seg-link ${isActive ? "active" : ""}`}>
+              <ImagePlus size={15} />
+              <span>Photo Inspect</span>
+            </NavLink>
+          </nav>
+
+          <div className="topbar-meta">
+            {offlineCount > 0 && (
+              <span className="status-pill" title="Offline queued reports">
+                <CloudOff size={14} color="#f59e0b" />
+                {offlineCount} queued
+              </span>
+            )}
+            <span className="status-pill">
+              <span className={`dot ${health?.model_loaded ? "ok" : "warn"}`} />
+              {health?.cuda_available ? "CUDA GPU" : "CPU Mode"}
+            </span>
+            <span className="status-pill">
+              <span className={`dot ${wsConnected ? "ok" : "err"}`} />
+              {wsConnected ? "Live Sync" : "Offline"}
+            </span>
+          </div>
         </div>
-        <nav className="nav-links">
-          <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}>
-            <MapPin size={16} />
-            Dashboard
-          </NavLink>
-          <NavLink to="/scan" className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}>
-            <Camera size={16} />
-            Live Scan
-          </NavLink>
-        </nav>
       </header>
 
       <main className="main-content">
         <Routes>
-          <Route path="/" element={<DashboardPlaceholder health={health} error={error} />} />
-          <Route path="/scan" element={<ScannerPlaceholder />} />
+          <Route
+            path="/"
+            element={
+              <DashboardPage
+                reports={reports}
+                wsConnected={wsConnected}
+                onClearAll={handleClearAll}
+                onDeleteOne={handleDeleteOne}
+              />
+            }
+          />
+          <Route
+            path="/scan"
+            element={
+              <LiveScanPage
+                dedupDistanceM={health?.dedup_distance_m ?? 8}
+                dedupCooldownSec={health?.dedup_cooldown_sec ?? 15}
+                onReportCreated={() => void fetchReports()}
+                onQueueCountChange={setOfflineCount}
+              />
+            }
+          />
+          <Route path="/upload" element={<UploadInspectPage />} />
         </Routes>
       </main>
+
+      {toast && (
+        <div className="live-toast">
+          <div className="kpi-icon magenta" style={{ width: 32, height: 32 }}>
+            <MapPin size={16} />
+          </div>
+          <div style={{ fontSize: "0.83rem", fontWeight: 700 }}>{toast}</div>
+        </div>
+      )}
     </div>
   );
 }
-

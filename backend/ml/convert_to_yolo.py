@@ -1,7 +1,8 @@
-"""Inspect, convert, split (70/20/10 leak-free), and verify datasets into YOLOv8-seg format.
+"""Inspect, clean, convert, split (70/20/10 leak-free), and verify datasets into YOLOv8-seg format.
 
 Sources (read-only):
   - datasets/potholes_dataset-coco-segmentation (COCO JSON -> class 0: pothole)
+  - datasets/keremberke_pothole_segmentation (COCO JSON -> class 0: pothole)
   - datasets/Crack-500 (binary masks -> class 1: crack)
   - datasets/DeepCrack (binary masks -> class 1: crack)
 
@@ -37,6 +38,11 @@ SPLIT_RATIOS = {"train": 0.70, "val": 0.20, "test": 0.10}
 RANDOM_SEED = 42
 CLASS_NAMES = {0: "pothole", 1: "crack"}
 
+# Quality / balance caps to prevent over-represented scenes or patches from dominating
+MAX_POTHOLE_VARIANTS_TRAIN = 3
+MAX_POTHOLE_VARIANTS_EVAL = 1
+MAX_CRACK500_CROPS_PER_PARENT = 4
+
 
 @dataclass
 class SampleRecord:
@@ -48,13 +54,15 @@ class SampleRecord:
     height: int
     md5: str
     class_id: int
-    polygons_norm: list[list[float]]  # list of flat [x1, y1, x2, y2, ...]
+    polygons_norm: list[list[float]]
 
 
 @dataclass
 class ConversionLog:
     corrupt_images: list[dict[str, str]] = field(default_factory=list)
     duplicate_images: list[dict[str, str]] = field(default_factory=list)
+    rotated_border_excluded: Counter = field(default_factory=Counter)
+    capped_stem_variants: Counter = field(default_factory=Counter)
     unmatched_files: list[dict[str, str]] = field(default_factory=list)
     size_mismatches: list[dict[str, Any]] = field(default_factory=list)
     excluded_images: list[dict[str, str]] = field(default_factory=list)
@@ -72,8 +80,8 @@ def compute_md5(path: Path) -> str:
     return h.hexdigest()
 
 
-def validate_image(path: Path) -> tuple[int, int] | None:
-    """Verify image decodes cleanly with both PIL and OpenCV; return (width, height)."""
+def validate_image(path: Path) -> tuple[int, int, np.ndarray] | None:
+    """Verify image decodes cleanly with PIL & OpenCV; return (width, height, bgr)."""
     try:
         with Image.open(path) as im:
             im.verify()
@@ -86,11 +94,24 @@ def validate_image(path: Path) -> tuple[int, int] | None:
     h, w = img.shape[:2]
     if h <= 0 or w <= 0:
         return None
-    return w, h
+    return w, h, img
+
+
+def has_black_rotation_border(img: np.ndarray, patch: int = 15, thresh: float = 5.0) -> bool:
+    """Detect synthetic black triangles in image corners caused by Roboflow pre-rotation."""
+    h, w = img.shape[:2]
+    if h < patch * 2 or w < patch * 2:
+        return False
+    corners = (
+        img[:patch, :patch],
+        img[:patch, -patch:],
+        img[-patch:, :patch],
+        img[-patch:, -patch:],
+    )
+    return any(float(c.mean()) < thresh for c in corners)
 
 
 def polygon_area(pts: np.ndarray) -> float:
-    """Compute polygon area via shoelace formula for Nx2 points."""
     x = pts[:, 0]
     y = pts[:, 1]
     return 0.5 * float(abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1))))
@@ -109,9 +130,8 @@ def normalize_polygon(pts: np.ndarray, width: int, height: int) -> list[float] |
     if x_span < 1.0 or y_span < 1.0:
         return None
 
-    # Allow thin 1px cracks if arc/span is meaningful, require >= 1.0 px^2 otherwise
     arc = float(cv2.arcLength(pts.astype(np.float32).reshape(-1, 1, 2), True))
-    if polygon_area(pts) < 1.0 and arc < 6.0:
+    if polygon_area(pts) < 2.0 and arc < 8.0:
         return None
 
     pts[:, 0] = np.clip(pts[:, 0] / float(width), 0.0, 1.0)
@@ -141,13 +161,12 @@ def mask_to_polygons(
     source_name: str,
     log: ConversionLog,
 ) -> list[list[float]]:
-    """Convert a binary uint8 (0/255) mask into accurate normalized YOLO polygons."""
+    """Convert a binary uint8 (0/255) mask into simplified yet faithful YOLO polygons."""
     contours, hier = cv2.findContours(binary_mask, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
     if hier is None or len(contours) == 0:
         return []
     hier = hier[0]
 
-    # Compute tree depth for each contour: even = foreground, odd = hole
     depths = {}
     for idx in range(len(contours)):
         d = 0
@@ -162,20 +181,23 @@ def mask_to_polygons(
 
     for idx, c in enumerate(contours):
         if depths[idx] % 2 != 0:
-            continue  # Hole; bridged into its parent foreground contour
+            continue
 
-        pts = c.reshape(-1, 2)
         area = cv2.contourArea(c)
         arc = cv2.arcLength(c, True)
-        if len(pts) < 3 or (area < 2.0 and arc < 6.0):
+        if len(c) < 3 or (area < 4.0 and arc < 8.0):
             log.filtered_noise_contours[source_name] += 1
             continue
 
-        # Collect direct child holes (depth = depths[idx] + 1)
+        c_approx = cv2.approxPolyDP(c, 0.6, True)
+        pts = c_approx.reshape(-1, 2) if len(c_approx) >= 3 else c.reshape(-1, 2)
+
         child = hier[idx][2]
         while child != -1:
-            h_pts = contours[child].reshape(-1, 2)
-            if len(h_pts) >= 3 and cv2.contourArea(contours[child]) >= 2.0:
+            hc = contours[child]
+            if len(hc) >= 3 and cv2.contourArea(hc) >= 3.0:
+                hc_approx = cv2.approxPolyDP(hc, 0.6, True)
+                h_pts = hc_approx.reshape(-1, 2) if len(hc_approx) >= 3 else hc.reshape(-1, 2)
                 pts = merge_hole(pts, h_pts)
             else:
                 log.filtered_noise_contours[source_name] += 1
@@ -188,7 +210,6 @@ def mask_to_polygons(
         else:
             log.filtered_noise_contours[source_name] += 1
 
-    # Measure reconstruction IoU against the original binary mask
     if polys_px:
         recon = np.zeros_like(binary_mask)
         cv2.fillPoly(recon, [p.astype(np.int32) for p in polys_px], 255)
@@ -200,9 +221,17 @@ def mask_to_polygons(
     return polys_norm
 
 
-def collect_potholes_coco(log: ConversionLog, seen_md5: dict[str, str]) -> list[SampleRecord]:
-    root = DATASETS_DIR / "potholes_dataset-coco-segmentation"
+def collect_coco_potholes(
+    source_name: str,
+    prefix: str,
+    root: Path,
+    log: ConversionLog,
+    seen_md5: dict[str, str],
+) -> list[SampleRecord]:
+    """Collect clean, non-rotated pothole annotations from a COCO-format directory."""
     records: list[SampleRecord] = []
+    if not root.exists():
+        return records
 
     for split in ("train", "valid", "test"):
         split_dir = root / split
@@ -222,18 +251,22 @@ def collect_potholes_coco(log: ConversionLog, seen_md5: dict[str, str]) -> list[
             fname = img_info["file_name"]
             img_path = split_dir / fname
             if not img_path.exists():
-                log.unmatched_files.append({"source": "potholes_coco", "file": f"{split}/{fname}", "reason": "missing_image_file"})
+                log.unmatched_files.append({"source": source_name, "file": f"{split}/{fname}", "reason": "missing_image_file"})
                 continue
 
-            dims = validate_image(img_path)
-            if dims is None:
-                log.corrupt_images.append({"source": "potholes_coco", "file": f"{split}/{fname}"})
+            validated = validate_image(img_path)
+            if validated is None:
+                log.corrupt_images.append({"source": source_name, "file": f"{split}/{fname}"})
                 continue
-            w, h = dims
+            w, h, bgr = validated
+
+            if has_black_rotation_border(bgr):
+                log.rotated_border_excluded[source_name] += 1
+                continue
 
             md5 = compute_md5(img_path)
             if md5 in seen_md5:
-                log.duplicate_images.append({"source": "potholes_coco", "file": f"{split}/{fname}", "duplicate_of": seen_md5[md5]})
+                log.duplicate_images.append({"source": source_name, "file": f"{split}/{fname}", "duplicate_of": seen_md5[md5]})
                 continue
 
             img_anns = anns_by_img.get(img_info["id"], [])
@@ -243,11 +276,11 @@ def collect_potholes_coco(log: ConversionLog, seen_md5: dict[str, str]) -> list[
                 cat_id = ann.get("category_id")
                 cat_name = cats.get(cat_id, str(cat_id))
                 if cat_id not in pothole_cat_ids:
-                    key = f"potholes_coco:non_target_category:{cat_name}"
+                    key = f"{source_name}:non_target_category:{cat_name}"
                     log.discarded_annotations[key] += 1
                     if len(log.discarded_annotation_samples) < 30:
                         log.discarded_annotation_samples.append({
-                            "source": "potholes_coco",
+                            "source": source_name,
                             "file": f"{split}/{fname}",
                             "reason": f"non_target_category:{cat_name}",
                         })
@@ -255,34 +288,34 @@ def collect_potholes_coco(log: ConversionLog, seen_md5: dict[str, str]) -> list[
 
                 seg = ann.get("segmentation")
                 if not isinstance(seg, list) or len(seg) == 0:
-                    log.discarded_annotations["potholes_coco:empty_or_non_poly_seg"] += 1
+                    log.discarded_annotations[f"{source_name}:empty_or_non_poly_seg"] += 1
                     continue
 
                 for poly in seg:
                     if not isinstance(poly, list) or len(poly) < 6 or len(poly) % 2 != 0:
-                        log.discarded_annotations["potholes_coco:invalid_poly_coords"] += 1
+                        log.discarded_annotations[f"{source_name}:invalid_poly_coords"] += 1
                         continue
                     pts = np.array(poly, dtype=np.float64).reshape(-1, 2)
                     norm = normalize_polygon(pts, w, h)
                     if norm is None:
-                        log.discarded_annotations["potholes_coco:degenerate_poly"] += 1
+                        log.discarded_annotations[f"{source_name}:degenerate_poly"] += 1
                         continue
                     polys_norm.append(norm)
 
             if not polys_norm:
                 log.excluded_images.append({
-                    "source": "potholes_coco",
+                    "source": source_name,
                     "file": f"{split}/{fname}",
                     "reason": "no_valid_pothole_annotations",
                 })
                 continue
 
-            seen_md5[md5] = f"potholes_coco/{split}/{fname}"
+            seen_md5[md5] = f"{source_name}/{split}/{fname}"
             base_stem = re.sub(r"\.rf\.[0-9a-fA-F]+$", "", Path(fname).stem)
-            out_stem = f"pothole_{split}_{img_info['id']}_{Path(fname).stem}"
+            out_stem = f"{prefix}_{split}_{img_info['id']}_{Path(fname).stem}"
             records.append(
                 SampleRecord(
-                    source="potholes_coco",
+                    source=source_name,
                     group_id=f"pothole::{base_stem}",
                     out_stem=out_stem,
                     img_path=img_path,
@@ -307,11 +340,11 @@ def collect_mask_dataset(
     records: list[SampleRecord] = []
 
     for orig_split, img_path, mask_path in pairs:
-        dims = validate_image(img_path)
-        if dims is None:
+        validated = validate_image(img_path)
+        if validated is None:
             log.corrupt_images.append({"source": source_name, "file": f"{orig_split}/{img_path.name}"})
             continue
-        w, h = dims
+        w, h, _ = validated
 
         mask = cv2.imread(str(mask_path), cv2.IMREAD_UNCHANGED)
         if mask is None or mask.size == 0:
@@ -431,31 +464,53 @@ def collect_deepcrack(log: ConversionLog, seen_md5: dict[str, str]) -> list[Samp
     )
 
 
-def group_stratified_split(records: list[SampleRecord], seed: int = RANDOM_SEED) -> dict[str, list[SampleRecord]]:
-    """Split records 70/20/10 per source by group_id so zero related images cross splits."""
+def group_balanced_split(
+    records: list[SampleRecord],
+    log: ConversionLog,
+    seed: int = RANDOM_SEED,
+) -> dict[str, list[SampleRecord]]:
+    """Split groups randomly 70/20/10 per class, then cap redundant copies for quality & balance."""
     rng = random.Random(seed)
-    by_source: dict[str, dict[str, list[SampleRecord]]] = defaultdict(lambda: defaultdict(list))
-    for rec in records:
-        by_source[rec.source][rec.group_id].append(rec)
-
     splits: dict[str, list[SampleRecord]] = {"train": [], "val": [], "test": []}
 
-    for source, group_map in sorted(by_source.items()):
-        groups = list(group_map.items())
-        rng.shuffle(groups)
-        # Sort descending slightly after shuffle or keep shuffled; greedy deficit fills large groups accurately
-        groups.sort(key=lambda kv: len(kv[1]), reverse=True)
-        total = sum(len(v) for _, v in groups)
-        counts = {"train": 0, "val": 0, "test": 0}
+    # Group all records globally by group_id (merges any matching stems across pothole sources)
+    by_class_group: dict[int, dict[str, list[SampleRecord]]] = {0: defaultdict(list), 1: defaultdict(list)}
+    for rec in records:
+        by_class_group[rec.class_id][rec.group_id].append(rec)
 
-        for _, group_recs in groups:
-            # Choose split with largest positive (target - current) deficit
-            best_split = max(
-                ("train", "val", "test"),
-                key=lambda s: (SPLIT_RATIOS[s] * total) - counts[s],
-            )
-            splits[best_split].extend(group_recs)
-            counts[best_split] += len(group_recs)
+    for cid in (0, 1):
+        groups = list(by_class_group[cid].items())
+        rng.shuffle(groups)
+        n_groups = len(groups)
+        n_train = round(SPLIT_RATIOS["train"] * n_groups)
+        n_val = round(SPLIT_RATIOS["val"] * n_groups)
+
+        split_groups = {
+            "train": groups[:n_train],
+            "val": groups[n_train : n_train + n_val],
+            "test": groups[n_train + n_val :],
+        }
+
+        for split_name, grp_list in split_groups.items():
+            for _, recs in grp_list:
+                recs_shuffled = list(recs)
+                rng.shuffle(recs_shuffled)
+
+                # Separate by source for clean capping
+                if cid == 0:
+                    cap = MAX_POTHOLE_VARIANTS_TRAIN if split_name == "train" else MAX_POTHOLE_VARIANTS_EVAL
+                    if len(recs_shuffled) > cap:
+                        log.capped_stem_variants["pothole_variants_capped"] += len(recs_shuffled) - cap
+                        recs_shuffled = recs_shuffled[:cap]
+                else:
+                    c500_recs = [r for r in recs_shuffled if r.source == "Crack-500"]
+                    other_recs = [r for r in recs_shuffled if r.source != "Crack-500"]
+                    if len(c500_recs) > MAX_CRACK500_CROPS_PER_PARENT:
+                        log.capped_stem_variants["Crack-500_crops_capped"] += len(c500_recs) - MAX_CRACK500_CROPS_PER_PARENT
+                        c500_recs = c500_recs[:MAX_CRACK500_CROPS_PER_PARENT]
+                    recs_shuffled = other_recs + c500_recs
+
+                splits[split_name].extend(recs_shuffled)
 
     return splits
 
@@ -589,12 +644,13 @@ def verify_output_dataset(splits: dict[str, list[SampleRecord]]) -> dict[str, An
 
 
 def write_reports(
-    records: list[SampleRecord],
     splits: dict[str, list[SampleRecord]],
     log: ConversionLog,
     verification: dict[str, Any],
 ) -> None:
-    total_imgs = len(records)
+    kept_records = splits["train"] + splits["val"] + splits["test"]
+    total_imgs = len(kept_records)
+    source_totals = dict(Counter(r.source for r in kept_records))
     source_split_counts = {
         s: dict(Counter(r.source for r in splits[s]))
         for s in ("train", "val", "test")
@@ -613,11 +669,14 @@ def write_reports(
         "split_ratios_actual": {
             s: round(len(splits[s]) / total_imgs, 4) for s in ("train", "val", "test")
         },
+        "source_totals": source_totals,
         "source_counts_by_split": source_split_counts,
         "verification": verification,
         "mask_preservation_iou": iou_summary,
         "corrupt_images": log.corrupt_images,
         "duplicate_images": log.duplicate_images,
+        "rotated_border_excluded": dict(log.rotated_border_excluded),
+        "capped_stem_variants": dict(log.capped_stem_variants),
         "unmatched_files": log.unmatched_files,
         "size_mismatches": log.size_mismatches,
         "excluded_images": log.excluded_images,
@@ -630,14 +689,14 @@ def write_reports(
     )
 
     lines = [
-        "# Unified YOLOv8 Segmentation Dataset Conversion Report",
+        "# Unified YOLOv8 Segmentation Dataset Conversion Report (v2 - Cleaned & Balanced)",
         "",
-        f"- **Output path**: `datasets/unified_yolo/`",
-        f"- **Classes**: `0: pothole`, `1: crack`",
+        "- **Output path**: `datasets/unified_yolo/`",
+        "- **Classes**: `0: pothole`, `1: crack`",
         f"- **Total valid images**: `{total_imgs}`",
         f"- **Verification status**: `{'PASSED' if verification['valid'] else 'FAILED'}`",
         "",
-        "## 1. Split Distribution (Group-Aware 70% / 20% / 10%)",
+        "## 1. Split Distribution (Random Group-Aware 70% / 20% / 10%)",
         "",
         "| Split | Images | Share | Potholes (imgs / polys) | Cracks (imgs / polys) |",
         "| --- | ---: | ---: | ---: | ---: |",
@@ -655,13 +714,14 @@ def write_reports(
         "",
         "## 2. Source Breakdown by Split",
         "",
-        "| Split | potholes_coco | Crack-500 | DeepCrack |",
-        "| --- | ---: | ---: | ---: |",
+        "| Split | potholes_coco | keremberke_pothole | Crack-500 | DeepCrack |",
+        "| --- | ---: | ---: | ---: | ---: |",
     ])
     for s in ("train", "val", "test"):
         sc = source_split_counts[s]
         lines.append(
-            f"| `{s}` | {sc.get('potholes_coco', 0)} | {sc.get('Crack-500', 0)} | {sc.get('DeepCrack', 0)} |"
+            f"| `{s}` | {sc.get('potholes_coco', 0)} | {sc.get('keremberke_pothole', 0)} | "
+            f"{sc.get('Crack-500', 0)} | {sc.get('DeepCrack', 0)} |"
         )
 
     lines.extend([
@@ -672,9 +732,8 @@ def write_reports(
         f"- **MD5 image hash overlaps**: `{verification['md5_overlaps']}`",
         f"- **Validation errors**: `{len(verification['errors'])}`",
     ])
-    if verification["errors"]:
-        for err in verification["errors"]:
-            lines.append(f"  - ERROR: {err}")
+    for err in verification["errors"]:
+        lines.append(f"  - ERROR: {err}")
 
     lines.extend([
         "",
@@ -695,24 +754,18 @@ def write_reports(
 
     lines.extend([
         "",
-        "## 5. Invalid, Excluded & Filtered Items Log",
+        "## 5. Quality Filtering & Excluded Items Log",
         "",
         f"- **Corrupt images**: `{len(log.corrupt_images)}`",
+        f"- **Roboflow black-border rotated artifacts excluded**: `{dict(log.rotated_border_excluded)}`",
+        f"- **Over-represented stem variants/crops capped**: `{dict(log.capped_stem_variants)}`",
         f"- **Exact MD5 duplicate images skipped**: `{len(log.duplicate_images)}`",
         f"- **Unmatched image/mask files**: `{len(log.unmatched_files)}`",
         f"- **Image/mask size mismatches**: `{len(log.size_mismatches)}`",
         f"- **Images excluded (no valid target annotations)**: `{len(log.excluded_images)}`",
         f"- **Discarded annotations**: `{dict(log.discarded_annotations)}`",
-        f"- **Filtered sub-2px noise contours from binary masks**: `{dict(log.filtered_noise_contours)}`",
+        f"- **Filtered sub-4px noise contours from binary masks**: `{dict(log.filtered_noise_contours)}`",
     ])
-    if log.excluded_images:
-        lines.extend(["", "### Excluded Images (sample / full if <= 60)"])
-        for item in log.excluded_images[:60]:
-            lines.append(f"- `{item['source']}` `{item['file']}` — {item['reason']}")
-    if log.duplicate_images:
-        lines.extend(["", "### Duplicate Images Skipped (sample up to 20)"])
-        for item in log.duplicate_images[:20]:
-            lines.append(f"- `{item['source']}` `{item['file']}` (duplicate of `{item['duplicate_of']}`)")
 
     (OUTPUT_DIR / "conversion_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -721,9 +774,24 @@ def main() -> None:
     log = ConversionLog()
     seen_md5: dict[str, str] = {}
 
-    print("Collecting and converting datasets...")
-    pothole_recs = collect_potholes_coco(log, seen_md5)
-    print(f"  potholes_coco: {len(pothole_recs)} valid images")
+    print("Collecting and cleaning datasets...")
+    pothole_coco_recs = collect_coco_potholes(
+        source_name="potholes_coco",
+        prefix="pothole",
+        root=DATASETS_DIR / "potholes_dataset-coco-segmentation",
+        log=log,
+        seen_md5=seen_md5,
+    )
+    print(f"  potholes_coco (clean non-rotated): {len(pothole_coco_recs)} images")
+
+    keremberke_recs = collect_coco_potholes(
+        source_name="keremberke_pothole",
+        prefix="kb",
+        root=DATASETS_DIR / "keremberke_pothole_segmentation",
+        log=log,
+        seen_md5=seen_md5,
+    )
+    print(f"  keremberke_pothole: {len(keremberke_recs)} images")
 
     crack500_recs = collect_crack500(log, seen_md5)
     print(f"  Crack-500: {len(crack500_recs)} valid images")
@@ -731,23 +799,27 @@ def main() -> None:
     deepcrack_recs = collect_deepcrack(log, seen_md5)
     print(f"  DeepCrack: {len(deepcrack_recs)} valid images")
 
-    all_records = pothole_recs + crack500_recs + deepcrack_recs
-    splits = group_stratified_split(all_records, seed=RANDOM_SEED)
+    all_records = pothole_coco_recs + keremberke_recs + crack500_recs + deepcrack_recs
+    splits = group_balanced_split(all_records, log=log, seed=RANDOM_SEED)
 
     print("Writing datasets/unified_yolo/ ...")
     write_yolo_dataset(splits)
 
     print("Verifying converted dataset...")
     verification = verify_output_dataset(splits)
-    write_reports(all_records, splits, log, verification)
+    write_reports(splits, log, verification)
 
-    print(f"Done. Valid={verification['valid']}, Total={len(all_records)}")
-    print(f"Split counts: {{k: len(v) for k, v in splits.items()}} -> "
-          f"{{'train': {len(splits['train'])}, 'val': {len(splits['val'])}, 'test': {len(splits['test'])}}}")
+    # Keep tracked copies in backend/ml/
+    ml_dir = Path(__file__).resolve().parent
+    shutil.copy2(OUTPUT_DIR / "conversion_report.md", ml_dir / "conversion_report.md")
+    shutil.copy2(OUTPUT_DIR / "conversion_report.json", ml_dir / "conversion_report.json")
+
+    total = sum(len(v) for v in splits.values())
+    print(f"Done. Valid={verification['valid']}, Total={total}")
+    print(f"Split counts: train={len(splits['train'])}, val={len(splits['val'])}, test={len(splits['test'])}")
     if not verification["valid"]:
         raise SystemExit(f"Verification failed: {verification['errors']}")
 
 
 if __name__ == "__main__":
     main()
-

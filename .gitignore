@@ -16,6 +16,7 @@ frontend/dist/
 # Large raw datasets & intermediate training runs
 datasets/
 runs/
+yolov8*.pt
 *.mp4
 *.mov
 

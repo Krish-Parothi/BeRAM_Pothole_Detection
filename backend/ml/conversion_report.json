@@ -1,25 +1,34 @@
 {
-  "total_converted_images": 6354,
+  "total_converted_images": 2882,
   "split_ratios_actual": {
-    "train": 0.6999,
-    "val": 0.2,
-    "test": 0.1001
+    "train": 0.7297,
+    "val": 0.1842,
+    "test": 0.0861
+  },
+  "source_totals": {
+    "potholes_coco": 493,
+    "keremberke_pothole": 89,
+    "DeepCrack": 537,
+    "Crack-500": 1763
   },
   "source_counts_by_split": {
     "train": {
-      "Crack-500": 2353,
-      "DeepCrack": 376,
-      "potholes_coco": 1718
+      "potholes_coco": 421,
+      "keremberke_pothole": 60,
+      "DeepCrack": 402,
+      "Crack-500": 1220
     },
     "val": {
-      "Crack-500": 673,
-      "DeepCrack": 107,
-      "potholes_coco": 491
+      "keremberke_pothole": 19,
+      "potholes_coco": 48,
+      "Crack-500": 364,
+      "DeepCrack": 100
     },
     "test": {
-      "Crack-500": 337,
-      "DeepCrack": 54,
-      "potholes_coco": 245
+      "potholes_coco": 24,
+      "keremberke_pothole": 10,
+      "DeepCrack": 35,
+      "Crack-500": 179
     }
   },
   "verification": {
@@ -37,69 +46,69 @@
     },
     "split_stats": {
       "train": {
-        "images": 4447,
-        "labels": 4447,
+        "images": 2103,
+        "labels": 2103,
         "class_image_counts": {
-          "crack": 2729,
-          "pothole": 1718
+          "crack": 1622,
+          "pothole": 481
         },
         "class_polygon_counts": {
-          "crack": 6795,
-          "pothole": 4528
+          "crack": 3826,
+          "pothole": 1068
         },
         "polygons_per_image": {
           "min": 1,
-          "mean": 2.55,
-          "max": 41
+          "mean": 2.33,
+          "max": 22
         },
         "vertices_per_polygon": {
-          "min": 4,
-          "mean": 128.97,
-          "max": 2789
+          "min": 3,
+          "mean": 93.0,
+          "max": 1354
         }
       },
       "val": {
-        "images": 1271,
-        "labels": 1271,
+        "images": 531,
+        "labels": 531,
         "class_image_counts": {
-          "crack": 780,
-          "pothole": 491
+          "crack": 464,
+          "pothole": 67
         },
         "class_polygon_counts": {
-          "crack": 1722,
-          "pothole": 1252
+          "crack": 1293,
+          "pothole": 115
         },
         "polygons_per_image": {
           "min": 1,
-          "mean": 2.34,
+          "mean": 2.65,
           "max": 44
         },
         "vertices_per_polygon": {
-          "min": 4,
-          "mean": 127.19,
-          "max": 1244
+          "min": 3,
+          "mean": 90.72,
+          "max": 740
         }
       },
       "test": {
-        "images": 636,
-        "labels": 636,
+        "images": 248,
+        "labels": 248,
         "class_image_counts": {
-          "crack": 391,
-          "pothole": 245
+          "crack": 214,
+          "pothole": 34
         },
         "class_polygon_counts": {
-          "crack": 855,
-          "pothole": 459
+          "crack": 488,
+          "pothole": 51
         },
         "polygons_per_image": {
           "min": 1,
-          "mean": 2.07,
-          "max": 19
+          "mean": 2.17,
+          "max": 26
         },
         "vertices_per_polygon": {
-          "min": 4,
-          "mean": 145.81,
-          "max": 1572
+          "min": 3,
+          "mean": 114.8,
+          "max": 946
         }
       }
     }
@@ -107,13 +116,13 @@
   "mask_preservation_iou": {
     "Crack-500": {
       "count": 3363,
-      "mean_iou": 0.99986,
-      "min_iou": 0.97849
+      "mean_iou": 0.99152,
+      "min_iou": 0.93704
     },
     "DeepCrack": {
       "count": 537,
-      "mean_iou": 0.99995,
-      "min_iou": 0.99463
+      "mean_iou": 0.97471,
+      "min_iou": 0.90133
     }
   },
   "corrupt_images": [],
@@ -130,18 +139,8 @@
     },
     {
       "source": "potholes_coco",
-      "file": "train/img_1868_jpg.rf.e8ebe56d91da6fa8fd90568ea9ab2c53.jpg",
-      "duplicate_of": "potholes_coco/train/img_1868_jpg.rf.daa3b9c685179640a52612089f66654c.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "train/images78_jpg.rf.f124a4cd98953acc9156fb63fbacf0cc.jpg",
       "duplicate_of": "potholes_coco/train/images78_jpg.rf.ed8f73772fe5360df75568e1113fa0f2.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1882_jpg.rf.f75891ac3aca5c0fe7ea2fd3e7474dd0.jpg",
-      "duplicate_of": "potholes_coco/train/img_1882_jpg.rf.e55521a4cd1178cd4d376cfad79348ce.jpg"
     },
     {
       "source": "potholes_coco",
@@ -150,18 +149,8 @@
     },
     {
       "source": "potholes_coco",
-      "file": "train/img_1868_jpg.rf.8c055af77dbacf90619049e39ae8c3a0.jpg",
-      "duplicate_of": "potholes_coco/train/img_1868_jpg.rf.e7d5cf961f6f83c58517da514f7080d9.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "train/img_1873_jpg.rf.925f66cc2183cd28dcee7b35e6582039.jpg",
       "duplicate_of": "potholes_coco/train/img_1873_jpg.rf.e93b1ca8b68cbd78f253da9443a09c28.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/large-pit-potholes-road-car-114065025_jpg.rf.928b9f0e125fe6861574adb76d482ab6.jpg",
-      "duplicate_of": "potholes_coco/train/large-pit-potholes-road-car-114065025_jpg.rf.da6cfda2228a00ebbbba26b2329aa64f.jpg"
     },
     {
       "source": "potholes_coco",
@@ -170,48 +159,13 @@
     },
     {
       "source": "potholes_coco",
-      "file": "train/img_1832_jpg.rf.9df0f02bea8a7f4358004e0c93f00669.jpg",
-      "duplicate_of": "potholes_coco/train/img_1832_jpg.rf.88b864ffbb5fc17605600c9044245e70.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/large-pit-potholes-road-car-114065025_jpg.rf.a00cc750194c6a2df903cd4a038dcadf.jpg",
-      "duplicate_of": "potholes_coco/train/large-pit-potholes-road-car-114065025_jpg.rf.99a0ca1af609802bea5adbe384b4ba72.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/Kailua_pothole_jpg.rf.a0ac5009d95e4ef4436229edca6e1ba0.jpg",
-      "duplicate_of": "potholes_coco/train/Kailua_pothole_jpg.rf.851d7b9125e12f602e9eb0f7227f85b5.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1805_jpg.rf.a38ccf823b0c57380217bf352fa43c29.jpg",
-      "duplicate_of": "potholes_coco/train/img_1805_jpg.rf.ddae3e7e52f2084ab8d75b149e2c3df7.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "train/youtube-43_jpg.rf.0321bab94eda62d7e8c96eb94fbc32dc.jpg",
       "duplicate_of": "potholes_coco/train/youtube-43_jpg.rf.84faae02049033c9d94c2bd7ea95b0c0.jpg"
     },
     {
       "source": "potholes_coco",
-      "file": "train/img_1805_jpg.rf.0335876097449cc8e79f101832103c4d.jpg",
-      "duplicate_of": "potholes_coco/train/img_1805_jpg.rf.f5e5b5c481a1a7ae8cd213454e8cbce7.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "train/mumbai-pothole-pti-1533105526_jpg.rf.03d391d5769526521dee84bea2d094ca.jpg",
       "duplicate_of": "potholes_coco/train/mumbai-pothole-pti-1533105526_jpg.rf.91d264f29a80ad46338cedb721042fd1.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1823_jpg.rf.0445b28f721f1967eeab471a0b07978e.jpg",
-      "duplicate_of": "potholes_coco/train/img_1823_jpg.rf.943d5d973deb5504e5b48a8aabe381a8.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1833_jpg.rf.5bdd8b25285c9145f051db8bec295586.jpg",
-      "duplicate_of": "potholes_coco/train/img_1833_jpg.rf.9d301ad05d10504510cb83732270031e.jpg"
     },
     {
       "source": "potholes_coco",
@@ -225,28 +179,8 @@
     },
     {
       "source": "potholes_coco",
-      "file": "train/img_1835_jpg.rf.6d56f5332743c58c87ac18769979fe27.jpg",
-      "duplicate_of": "potholes_coco/train/img_1835_jpg.rf.667d47d6781140ecd73fe03c40795579.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1871_jpg.rf.6fc3571b471a3c7e6605ce683f7baa69.jpg",
-      "duplicate_of": "potholes_coco/train/img_1871_jpg.rf.8e3799ee179651bc7043e59ca1f4def1.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/otholes-filled-with-rain-bad-condition-of-covering-the-highway-dangerous-for2_jpg.rf.7274a05945098750d1a68fb39f95981a.jpg",
-      "duplicate_of": "potholes_coco/train/otholes-filled-with-rain-bad-condition-of-covering-the-highway-dangerous-for2_jpg.rf.d665557e8d09d3cef35d20a2bc271709.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "train/img_1809_jpg.rf.76b6ff435caa04c0fba0e68d6b72d348.jpg",
       "duplicate_of": "potholes_coco/train/img_1809_jpg.rf.ee46697fa7a878e9e0e97c8e67e76611.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1877_jpg.rf.7854bd8d689391bb39c1708ff7335249.jpg",
-      "duplicate_of": "potholes_coco/train/img_1877_jpg.rf.e524b8336c145713b809975017d708c5.jpg"
     },
     {
       "source": "potholes_coco",
@@ -265,38 +199,8 @@
     },
     {
       "source": "potholes_coco",
-      "file": "train/img_1828_jpg.rf.8260dc0e87773f2a3c78dd174ddf8fc1.jpg",
-      "duplicate_of": "potholes_coco/train/img_1828_jpg.rf.e3ef474fa0f804eba5c3b7c9dae946f5.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1832_jpg.rf.82c143221adf62b534c745b224cb72f3.jpg",
-      "duplicate_of": "potholes_coco/train/img_1832_jpg.rf.66ced80f08760db37035d0512d2abc0f.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1877_jpg.rf.a85247ce9af342130f89fd30189b59e2.jpg",
-      "duplicate_of": "potholes_coco/train/img_1877_jpg.rf.f3d422ce1c2827b6506a089f1574e9f5.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1828_jpg.rf.b061f121d6bc9682fbacf48053153678.jpg",
-      "duplicate_of": "potholes_coco/train/img_1828_jpg.rf.9af8e5ce2e9972117a72ed475b644f62.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1877_jpg.rf.b3de63c4003c712428f4c1047169ea46.jpg",
-      "duplicate_of": "potholes_coco/train/img_1877_jpg.rf.7bbd51246837f7eca8bae05dcca48e45.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "train/images302_jpg.rf.b76de5107cce39dfcff83ed752587cdc.jpg",
       "duplicate_of": "potholes_coco/train/images302_jpg.rf.759d770b16dcd4dd6e06fce149a8b654.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1834_jpg.rf.b93545a81a7687eeccb711512a3b460a.jpg",
-      "duplicate_of": "potholes_coco/train/img_1834_jpg.rf.eace3eb91cc18f10b14f377c4669de45.jpg"
     },
     {
       "source": "potholes_coco",
@@ -320,18 +224,8 @@
     },
     {
       "source": "potholes_coco",
-      "file": "train/img_1807_jpg.rf.c6ed701e56a515c707331b28408e3e5e.jpg",
-      "duplicate_of": "potholes_coco/train/img_1807_jpg.rf.eb9861fb2e50bbd4c4d6972adb073d5c.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "train/large-pit-potholes-road-car-114065025_jpg.rf.c7546a16a512288e6a92b19a91d567ca.jpg",
       "duplicate_of": "potholes_coco/train/large-pit-potholes-road-car-114065025_jpg.rf.835581de9269c58ec451d0eb0e71c457.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/large-pit-potholes-road-car-114065025_jpg.rf.cd6ff52f8ccd19eac0e15ddc8c997b4b.jpg",
-      "duplicate_of": "potholes_coco/train/large-pit-potholes-road-car-114065025_jpg.rf.c8963496c34ece73e1dd75950ef92a15.jpg"
     },
     {
       "source": "potholes_coco",
@@ -345,53 +239,8 @@
     },
     {
       "source": "potholes_coco",
-      "file": "train/img_1807_jpg.rf.0cbfb60034b1b272ba0fd7b81faa3a7a.jpg",
-      "duplicate_of": "potholes_coco/train/img_1807_jpg.rf.f147b33ee1710a0e8e7f9a4fb3e3449c.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1835_jpg.rf.0a54e6767b753ae3f667eec51bc03317.jpg",
-      "duplicate_of": "potholes_coco/train/img_1835_jpg.rf.aa84d5e4f47a6183f778c71044156c42.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "train/images95_jpg.rf.149982e07aaa8f7dbb10c1d0d2e670db.jpg",
       "duplicate_of": "potholes_coco/train/images95_jpg.rf.79de30a60e9afce22ea0d8720a0c4c92.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1809_jpg.rf.15d2799e008bd953e9a08d386ce6f708.jpg",
-      "duplicate_of": "potholes_coco/train/img_1809_jpg.rf.887fe535df52d3a2bd3e5abedbe641ec.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1823_jpg.rf.1704708105c39e13ab8f423531ba4efb.jpg",
-      "duplicate_of": "potholes_coco/train/img_1823_jpg.rf.dc6546c62b723243a8ba45773ebb4eb7.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1873_jpg.rf.175822d04fbd1799411e1c081d0896e1.jpg",
-      "duplicate_of": "potholes_coco/train/img_1873_jpg.rf.8ccd010977bd15ae670d14e037aabc2d.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1832_jpg.rf.1771b51c437cabe7a1610663523142e8.jpg",
-      "duplicate_of": "potholes_coco/train/img_1832_jpg.rf.d97e9613af2c0249caf6d7816d96f43b.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1832_jpg.rf.1bdbe03fdb01cebe617691aff57989b7.jpg",
-      "duplicate_of": "potholes_coco/train/img_1832_jpg.rf.6a678a061f4988f011597485c15b9f25.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1805_jpg.rf.1d9fcb657917fbc8b264bbb5ec35ddb7.jpg",
-      "duplicate_of": "potholes_coco/train/img_1805_jpg.rf.cc542e3b8f66b4714f69c7fb715adcc8.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1823_jpg.rf.1e551f11f81e6d5b3161f17d92c5d2cf.jpg",
-      "duplicate_of": "potholes_coco/train/img_1823_jpg.rf.cadf591b30ac1a9d0ec7ab1ea928ff28.jpg"
     },
     {
       "source": "potholes_coco",
@@ -405,21 +254,6 @@
     },
     {
       "source": "potholes_coco",
-      "file": "train/img_1871_jpg.rf.2008b95f52e6cb536ef3435c60f1f5c1.jpg",
-      "duplicate_of": "potholes_coco/train/img_1871_jpg.rf.636a20f5acd23b7b4c39081628232d2a.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1809_jpg.rf.21e854ba591b163ec8b6012c81843e5c.jpg",
-      "duplicate_of": "potholes_coco/train/img_1809_jpg.rf.ac50b3b7757bc028051ba22988550c8c.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1835_jpg.rf.221f7e12d6b7fc148fb1e88956a9b95c.jpg",
-      "duplicate_of": "potholes_coco/train/img_1835_jpg.rf.761056cd3a8534a5469619fe68919660.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "train/Kailua_pothole_jpg.rf.22ddc67f5db1c182b131c5f5a25d7751.jpg",
       "duplicate_of": "potholes_coco/train/Kailua_pothole_jpg.rf.7be0d369bef384a4034e76d3b5c77874.jpg"
     },
@@ -430,63 +264,13 @@
     },
     {
       "source": "potholes_coco",
-      "file": "train/img_1831_jpg.rf.247161b94b76f1c3108a6951ee0aeb2a.jpg",
-      "duplicate_of": "potholes_coco/train/img_1831_jpg.rf.f8600f0fafd70c784635aef04966a739.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1807_jpg.rf.27b6219baa6ae74067d08e8043c6b137.jpg",
-      "duplicate_of": "potholes_coco/train/img_1807_jpg.rf.c7f109a5632e002957330439bd894748.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1828_jpg.rf.29d6b880557f9845f6ffa6c0e5ac58fd.jpg",
-      "duplicate_of": "potholes_coco/train/img_1828_jpg.rf.e9eb54b7efc950d1e24d3aba46697d31.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "train/images69_jpg.rf.2b369b2d40bf5482d6d051697c7357e7.jpg",
       "duplicate_of": "potholes_coco/train/images69_jpg.rf.ecbe9d770b6544fc574558bae66caef3.jpg"
     },
     {
       "source": "potholes_coco",
-      "file": "train/img_1831_jpg.rf.2bf5680c300796b30023c6a21f541bda.jpg",
-      "duplicate_of": "potholes_coco/train/img_1831_jpg.rf.2be40a1a745f8b252712bf79cbcade40.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1828_jpg.rf.2cebc28d160929dd6b2675225e0bbb84.jpg",
-      "duplicate_of": "potholes_coco/train/img_1828_jpg.rf.c6cc440763a94cdbba01cacdd4b21e67.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1807_jpg.rf.2ee0db9746e6e5e6197cabcdbaba5337.jpg",
-      "duplicate_of": "potholes_coco/train/img_1807_jpg.rf.d3ac59e7b358ce53359fdcd9e952fb19.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1868_jpg.rf.fbdd939123b4432758aac6613bf18ff8.jpg",
-      "duplicate_of": "potholes_coco/train/img_1868_jpg.rf.30b0357dca974c84445be50cf71d47e9.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "train/img_0014_jpg.rf.fb0c69279858293711dbb24ad02cc715.jpg",
       "duplicate_of": "potholes_coco/train/img_0014_jpg.rf.ce934cb4478d29a2e2f37ffeef6b915f.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1823_jpg.rf.fe1d6c015c42a8283d22697e128b553d.jpg",
-      "duplicate_of": "potholes_coco/train/img_1823_jpg.rf.b327030a71febb2646a9d2e9ab8e69db.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/large-pit-potholes-road-car-114065025_jpg.rf.fe5eeeedd317c5d6957d6a6cf777c43c.jpg",
-      "duplicate_of": "potholes_coco/train/large-pit-potholes-road-car-114065025_jpg.rf.2ac67123a85b6f69c1389e93e7b4b093.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/large-pit-potholes-road-car-114065025_jpg.rf.35b27b1c0bdb38c51e8b52f3d70f9df7.jpg",
-      "duplicate_of": "potholes_coco/train/large-pit-potholes-road-car-114065025_jpg.rf.8e147cf23a97e6d9e5ee8f4f4a2402f6.jpg"
     },
     {
       "source": "potholes_coco",
@@ -500,26 +284,6 @@
     },
     {
       "source": "potholes_coco",
-      "file": "train/img_1845_jpg.rf.3c1b6cc6fc81d4f92044f569337744be.jpg",
-      "duplicate_of": "potholes_coco/train/img_1845_jpg.rf.5bd32eb678c22ea3953e94727adc8c95.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1868_jpg.rf.3c95295dd05ff75992828436f3596ee9.jpg",
-      "duplicate_of": "potholes_coco/train/img_1868_jpg.rf.fd0199f08b3f91a980e2946a917be5a8.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1833_jpg.rf.3dc89d2943dea4ebe91b1b85ccc85590.jpg",
-      "duplicate_of": "potholes_coco/train/img_1833_jpg.rf.abcd2f21d1d83ced3dcefabdd7cd8d77.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1807_jpg.rf.3fe32015aa3a5fd5659e37e3dad59b52.jpg",
-      "duplicate_of": "potholes_coco/train/img_1807_jpg.rf.863edcd3764b27f458adb9253c83dbfd.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "train/Bengaluru_potholes_ZainabTNM_1200_09062022-compressed_jpg.rf.42cbe7b5776e49088db3790b180026c9.jpg",
       "duplicate_of": "potholes_coco/train/Bengaluru_potholes_ZainabTNM_1200_09062022-compressed_jpg.rf.307859c135772f2565d747513f960506.jpg"
     },
@@ -530,33 +294,8 @@
     },
     {
       "source": "potholes_coco",
-      "file": "train/img_1871_jpg.rf.435bc62fd84c9ed636b845280c3ffa25.jpg",
-      "duplicate_of": "potholes_coco/train/img_1871_jpg.rf.a46962d6598f8a792fd5777adc5de17f.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1877_jpg.rf.4829f55e4dbca7395eb47617437e7a2f.jpg",
-      "duplicate_of": "potholes_coco/train/img_1877_jpg.rf.411a7e71c0a4373ef7f5a4ca980af34b.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "train/youtube-44_jpg.rf.49dd4cce3a88cc4e67ef25aecc40ab91.jpg",
       "duplicate_of": "potholes_coco/train/youtube-44_jpg.rf.c3c23dd827e7c2f15cbec41a5807f545.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1809_jpg.rf.4ae4cebdd69073b4974f79caab601015.jpg",
-      "duplicate_of": "potholes_coco/train/img_1809_jpg.rf.dd282d83dc3cf60c8ad9886ad368f105.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1868_jpg.rf.4b596c825275f43361fa6bb052694404.jpg",
-      "duplicate_of": "potholes_coco/train/img_1868_jpg.rf.8de42ecefa769a31ef0f6fc311f10359.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1877_jpg.rf.4c3db296272e98c9e112e812175d6c6b.jpg",
-      "duplicate_of": "potholes_coco/train/img_1877_jpg.rf.acf8c5ce8e0a6ccd99e27ab69715901a.jpg"
     },
     {
       "source": "potholes_coco",
@@ -565,48 +304,8 @@
     },
     {
       "source": "potholes_coco",
-      "file": "train/mumbai-pothole-pti-1533105526_jpg.rf.4d0a1f5615e3dea7c7fcf166f600ed13.jpg",
-      "duplicate_of": "potholes_coco/train/mumbai-pothole-pti-1533105526_jpg.rf.fc24dfdbc1959fed72f86da9cea87192.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1835_jpg.rf.4e80b0f4cdf4a6b8291eead10f1355dc.jpg",
-      "duplicate_of": "potholes_coco/train/img_1835_jpg.rf.f58ea89edccb9af3ed09060769be7c98.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1856_jpg.rf.50b975fefab65667af96b92f013253b4.jpg",
-      "duplicate_of": "potholes_coco/train/img_1856_jpg.rf.ecb6341342050512bae957e006c75a6d.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1877_jpg.rf.50bc661035f5e10dec716dcd7ef5d5ff.jpg",
-      "duplicate_of": "potholes_coco/train/img_1877_jpg.rf.9a80e09ad338b8a03c150efc83cd9401.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/large-pit-potholes-road-car-114065025_jpg.rf.512c62431c1a630f3e230f499c78306d.jpg",
-      "duplicate_of": "potholes_coco/train/large-pit-potholes-road-car-114065025_jpg.rf.4adc7f363234b583062773e432997d11.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "train/youtube-42_jpg.rf.52ec6a5c2904cf2bc4d19a5529b0d1cc.jpg",
       "duplicate_of": "potholes_coco/train/youtube-42_jpg.rf.fa064aff2b2dbbbdbd5f9233a8fa93bc.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1831_jpg.rf.552795a892d2aef0d476e9c053a5a5ab.jpg",
-      "duplicate_of": "potholes_coco/train/img_1831_jpg.rf.eb0119a043fb758b85ce885cca1538c8.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1834_jpg.rf.55c8dc2d5f700008acfd4db93ea0f6a2.jpg",
-      "duplicate_of": "potholes_coco/train/img_1834_jpg.rf.81b59ff0daea63967cb641d826b8bc28.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1828_jpg.rf.5632353af62f2b13e65e6a5b63270791.jpg",
-      "duplicate_of": "potholes_coco/train/img_1828_jpg.rf.039e387da31f4ef20b8e290f1e0c9e0f.jpg"
     },
     {
       "source": "potholes_coco",
@@ -615,38 +314,13 @@
     },
     {
       "source": "potholes_coco",
-      "file": "train/img_1835_jpg.rf.5790a9b70e2e8fcf65d87b39a6eb9a3e.jpg",
-      "duplicate_of": "potholes_coco/train/img_1835_jpg.rf.cb03b18a596a18d9953f454cb289b46a.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "train/images93_jpg.rf.5893a94676d227fa73435479ba2b62cf.jpg",
       "duplicate_of": "potholes_coco/train/images93_jpg.rf.67589839916fd490e8f6550463ee7958.jpg"
     },
     {
       "source": "potholes_coco",
-      "file": "train/mumbai-pothole-pti-1533105526_jpg.rf.596834e4669c27a49dfd1ea6e4291832.jpg",
-      "duplicate_of": "potholes_coco/train/mumbai-pothole-pti-1533105526_jpg.rf.1b7f3ed40952d45391af3001b2e37b82.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1841_jpg.rf.5a11e72b694e22e103a71fb122a6b393.jpg",
-      "duplicate_of": "potholes_coco/train/img_1841_jpg.rf.c6400843a6eaefdbb696ee1c7b561e9e.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1841_jpg.rf.5a5c4490ebbd8845afe2b43144078e5d.jpg",
-      "duplicate_of": "potholes_coco/train/img_1841_jpg.rf.7af65f870d5e5ec3394f0975004ec2a9.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "valid/images32_jpg.rf.0040d042d8d0764e4a8ff67980d4322c.jpg",
       "duplicate_of": "potholes_coco/train/images32_jpg.rf.1575dcde6c1b4e29add9cb19dd334d33.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "valid/img_1784_jpg.rf.13a25c78a10a83ee9c005fe97af716dc.jpg",
-      "duplicate_of": "potholes_coco/train/img_1784_jpg.rf.3232f6e97771daed590e8abc4299a8f5.jpg"
     },
     {
       "source": "potholes_coco",
@@ -660,38 +334,13 @@
     },
     {
       "source": "potholes_coco",
-      "file": "valid/img_1871_jpg.rf.7403b5f80c6bdf4198ae2974fd3a43e1.jpg",
-      "duplicate_of": "potholes_coco/valid/img_1871_jpg.rf.5b1c1e64b4fb1a4906f3623530f8df2f.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "valid/file-20221017-15-drdtr5_jpg.rf.7b5eed7303c95a1a7cc7000dce8389d0.jpg",
       "duplicate_of": "potholes_coco/train/file-20221017-15-drdtr5_jpg.rf.2a89a150a2b3ed966a7c8aca485ed062.jpg"
     },
     {
       "source": "potholes_coco",
-      "file": "valid/pot-holes-M1331D_jpg.rf.8f4a9434df29d7fced211fe1ff5cff21.jpg",
-      "duplicate_of": "potholes_coco/train/pot-holes-M1331D_jpg.rf.a90f185ca451fddd9397d4826724ed84.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "valid/img_1877_jpg.rf.92fb7bec0ed150c8d959f2f2cceb4c19.jpg",
-      "duplicate_of": "potholes_coco/valid/img_1877_jpg.rf.5286127cf8e3e6ec28d4cad9fd017662.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "valid/images93_jpg.rf.9b31f942d71cfaa5e89e94f70fa3cbe4.jpg",
       "duplicate_of": "potholes_coco/train/images93_jpg.rf.6e0b83ec10e959ae86738701126a3545.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "valid/Kailua_pothole_jpg.rf.aa308ccf08f26657bcacb7ccca269ade.jpg",
-      "duplicate_of": "potholes_coco/valid/Kailua_pothole_jpg.rf.334bad6091f43a14324dbe2fb3292873.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "valid/img_1882_jpg.rf.dd47cfbd6d52669c8c34653f90729185.jpg",
-      "duplicate_of": "potholes_coco/valid/img_1882_jpg.rf.0898ccac2fbea8f899a56d52e1a06a96.jpg"
     },
     {
       "source": "potholes_coco",
@@ -715,48 +364,13 @@
     },
     {
       "source": "potholes_coco",
-      "file": "test/img_1834_jpg.rf.4b1a9b7b4587c81d5ddcb46e9c6c5e79.jpg",
-      "duplicate_of": "potholes_coco/test/img_1834_jpg.rf.323c1a37d847a3a244dc81c5373d67c7.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "test/pothole-blog-photo-use-this-one_jpg.rf.59aa7b7ba030fd0ad5bba699acc30c17.jpg",
       "duplicate_of": "potholes_coco/train/pothole-blog-photo-use-this-one_jpg.rf.f392402d1f630f7289c635b711f2acc4.jpg"
     },
     {
       "source": "potholes_coco",
-      "file": "test/mumbai-pothole-pti-1533105526_jpg.rf.6c5f40cce417b349fa728b5f17792920.jpg",
-      "duplicate_of": "potholes_coco/test/mumbai-pothole-pti-1533105526_jpg.rf.1e281fa18396e867822c10bc0dfec0d7.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "test/img_1828_jpg.rf.6f4a6a89ec689cddd61246518e25bceb.jpg",
-      "duplicate_of": "potholes_coco/test/img_1828_jpg.rf.0c1327ee7dad6d7bfb6f76f4777bfd4e.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "test/img_1807_jpg.rf.90b1a4ebbccde3e938d7407346adf26a.jpg",
-      "duplicate_of": "potholes_coco/test/img_1807_jpg.rf.27710a5ceeb89ed5bb25e9c5dc845996.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "test/large-pit-potholes-road-car-114065025_jpg.rf.906e06e52fa20e1773bfd3d907fffe98.jpg",
-      "duplicate_of": "potholes_coco/test/large-pit-potholes-road-car-114065025_jpg.rf.7bade351a18559f363b318f3d1671f5e.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "test/img_1873_jpg.rf.95fef81d1244fcfc65d0fcd93f629588.jpg",
-      "duplicate_of": "potholes_coco/test/img_1873_jpg.rf.2ccfe34b372aac20495166bde7307c99.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "test/img_1831_jpg.rf.9456602179ddd2e30a952377bcd8cb26.jpg",
       "duplicate_of": "potholes_coco/test/img_1831_jpg.rf.0ebbac7dcba2137881b087d2559414a5.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "test/img_1882_jpg.rf.9c90209a3e501dc13bb36163a04665a7.jpg",
-      "duplicate_of": "potholes_coco/test/img_1882_jpg.rf.292f94ec318aafaf2aef31c2cd2d35e0.jpg"
     },
     {
       "source": "potholes_coco",
@@ -770,21 +384,6 @@
     },
     {
       "source": "potholes_coco",
-      "file": "test/img_1828_jpg.rf.d586a37a860e378a60c16d8825ef48c6.jpg",
-      "duplicate_of": "potholes_coco/test/img_1828_jpg.rf.0cde53af1084fb6f3a44e1a2412250f9.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "test/img_1835_jpg.rf.de838a8705ed498cc3062baa3bc41ac7.jpg",
-      "duplicate_of": "potholes_coco/test/img_1835_jpg.rf.62f8b110e1fb2bad0db5dddf205fe1b9.jpg"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "test/img_1841_jpg.rf.f037cc13f961b3b218faaa4d44cf730c.jpg",
-      "duplicate_of": "potholes_coco/test/img_1841_jpg.rf.1a57cf38afe1b64388694282bf8e6c13.jpg"
-    },
-    {
-      "source": "potholes_coco",
       "file": "test/img_1835_jpg.rf.f8b9f5d3ac51fc1f0160b7422936af96.jpg",
       "duplicate_of": "potholes_coco/test/img_1835_jpg.rf.85327fa81a41f36b18090ae3e06607c2.jpg"
     },
@@ -794,69 +393,16 @@
       "duplicate_of": "potholes_coco/train/youtube-15_jpg.rf.7418da45d0b2597d1c3bdef745969948.jpg"
     }
   ],
+  "rotated_border_excluded": {
+    "potholes_coco": 1623
+  },
+  "capped_stem_variants": {
+    "pothole_variants_capped": 466,
+    "Crack-500_crops_capped": 1600
+  },
   "unmatched_files": [],
   "size_mismatches": [],
   "excluded_images": [
-    {
-      "source": "potholes_coco",
-      "file": "train/images41_jpg.rf.d53775bc135b59ffc2ba5bc77d7d98bd.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/images12_jpg.rf.dfa97ee25b3cea3c2500c1c504cb56dc.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-9_jpg.rf.e400db992ec527144e16a129a18fab41.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/images302_jpg.rf.e517f2a194d341a0df7085382e6f42bc.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-99_jpg.rf.e6a0fc1e22551819a344117e4a1b3db9.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/images137_jpg.rf.eaa5d028e9ba153887afbf3c9069f05f.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-9_jpg.rf.effde708c5876d0937b75e6a1785172f.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/images302_jpg.rf.f202a6ba9f63205e20cef25ab2cce097.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-41_jpg.rf.f834d3929b8dc2b9b972b864af3c4b09.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-26_jpg.rf.89271d9711618c2813e9931205bb8810.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-11_jpg.rf.8eb56606648c5e94d90ce44f7bd793e9.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-28_jpg.rf.902b121071e1ee86c5ddb8fcd9ffa9cf.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
     {
       "source": "potholes_coco",
       "file": "train/youtube-29_jpg.rf.974d349840a3c0363ee625a51c7fd3ad.jpg",
@@ -864,97 +410,7 @@
     },
     {
       "source": "potholes_coco",
-      "file": "train/images12_jpg.rf.024a0f0d96009367e4b502e76a35ad48.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
       "file": "train/youtube-29_jpg.rf.08c88c49941e4625e270235180496616.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-10_jpg.rf.63cf2172f504097c1e1ca670830a84ea.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/images69_jpg.rf.6affef1583fa0d0a64013a536ccbcedb.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-8_jpg.rf.6db2be963e5498a08056aa880793a95a.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-7_jpg.rf.7133520829c7f365729265cb01c198b8.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-2_jpg.rf.7b59ca8d5f97753c2cf6792958a19d7f.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-29_jpg.rf.a8feb0a93457675cb71250f6b8e9a4f9.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-1_jpg.rf.ab0e713e846a2273adfc16fcae59c789.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-7_jpg.rf.bab55c29c8043e7dd693360c2420593b.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/images12_jpg.rf.09dc5e47d4d37f2b332cd362583da807.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/images159_jpg.rf.0f3ca67921b9bc516750828afa2e37a1.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-9_jpg.rf.14397fcff7ac5a33974c2a70971ee83f.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-34_jpg.rf.210297e5a766f59a83c70f51a3e60ac6.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-10_jpg.rf.2b65278c72037e1a6d86991c09027c86.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/image21_jpeg_jpg.rf.fab34db97cf27dcfba59f143db8c0170.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1823_jpg.rf.33c7d8b6580c9a0c9fe15ad3b0306e11.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-101_jpg.rf.36a7a85c8240514c68def6af6ed92c92.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-7_jpg.rf.398079ff48ee70998efb3e2108b7f33d.jpg",
       "reason": "no_valid_pothole_annotations"
     },
     {
@@ -963,207 +419,17 @@
       "reason": "no_valid_pothole_annotations"
     },
     {
-      "source": "potholes_coco",
-      "file": "train/youtube-41_jpg.rf.44dd63aa93b8026855e72ce43c29559d.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-99_jpg.rf.491399f1c890054c93897a5f13b0f683.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-98_jpg.rf.4ae4654f9dec4e32cb6bdaa434197da8.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/img_1745_jpg.rf.4fa355cfe9bc1cdbadb6ab970e773ff7.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "valid/youtube-9_jpg.rf.8d0c0e38ffcbe7eaadd1871305d356fd.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "valid/youtube-41_jpg.rf.9fb77e5f28614d04c3c0fbd23fe4770e.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "valid/youtube-4_jpg.rf.b8abd9e96bb88743acb08c3c71f791cd.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "valid/youtube-6_jpg.rf.c1039e4b64dfddc9e3a39a99ae03d227.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "valid/youtube-29_jpg.rf.ddb56f47d45380e0c34ead81769df3cc.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "test/img_1823_jpg.rf.20a9e19cd396628aaf12c5ae6ce36ce9.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "test/youtube-0_jpg.rf.45a79d8e3d354b87c40a588d46b26efc.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "test/youtube-3_jpg.rf.78c1dde11a1d3252c83c9dba8b90af76.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "test/img_1745_jpg.rf.79e7c58332df6585b58c34bd0b1859a7.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "test/images276_jpg.rf.883cd89284bb102483b3432f4e6de3c8.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "test/images41_jpg.rf.bc6f9b53b1e4aa01c187843040decf30.jpg",
-      "reason": "no_valid_pothole_annotations"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "test/youtube-3_jpg.rf.d92a8398c8090253e4ba9e14ca9c4b8b.jpg",
+      "source": "keremberke_pothole",
+      "file": "train/img_0048_jpg.rf.74a69ab8b8798d95a813c451dacedecc.jpg",
       "reason": "no_valid_pothole_annotations"
     }
   ],
   "discarded_annotations": {
-    "potholes_coco:non_target_category:object": 82
+    "potholes_coco:non_target_category:object": 3
   },
   "discarded_annotation_samples": [
     {
       "source": "potholes_coco",
-      "file": "train/images41_jpg.rf.d53775bc135b59ffc2ba5bc77d7d98bd.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/images12_jpg.rf.dfa97ee25b3cea3c2500c1c504cb56dc.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/images12_jpg.rf.dfa97ee25b3cea3c2500c1c504cb56dc.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-9_jpg.rf.e400db992ec527144e16a129a18fab41.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/images302_jpg.rf.e517f2a194d341a0df7085382e6f42bc.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-99_jpg.rf.e6a0fc1e22551819a344117e4a1b3db9.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/images137_jpg.rf.eaa5d028e9ba153887afbf3c9069f05f.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/images137_jpg.rf.eaa5d028e9ba153887afbf3c9069f05f.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-9_jpg.rf.effde708c5876d0937b75e6a1785172f.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/images302_jpg.rf.f202a6ba9f63205e20cef25ab2cce097.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-41_jpg.rf.f834d3929b8dc2b9b972b864af3c4b09.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-41_jpg.rf.f834d3929b8dc2b9b972b864af3c4b09.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-41_jpg.rf.f834d3929b8dc2b9b972b864af3c4b09.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-41_jpg.rf.f834d3929b8dc2b9b972b864af3c4b09.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-26_jpg.rf.89271d9711618c2813e9931205bb8810.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-26_jpg.rf.89271d9711618c2813e9931205bb8810.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-26_jpg.rf.89271d9711618c2813e9931205bb8810.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-11_jpg.rf.8eb56606648c5e94d90ce44f7bd793e9.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-11_jpg.rf.8eb56606648c5e94d90ce44f7bd793e9.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-28_jpg.rf.902b121071e1ee86c5ddb8fcd9ffa9cf.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-28_jpg.rf.902b121071e1ee86c5ddb8fcd9ffa9cf.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/images12_jpg.rf.024a0f0d96009367e4b502e76a35ad48.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/images12_jpg.rf.024a0f0d96009367e4b502e76a35ad48.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
       "file": "train/youtube-29_jpg.rf.08c88c49941e4625e270235180496616.jpg",
       "reason": "non_target_category:object"
     },
@@ -1174,32 +440,12 @@
     },
     {
       "source": "potholes_coco",
-      "file": "train/youtube-10_jpg.rf.63cf2172f504097c1e1ca670830a84ea.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/images69_jpg.rf.6affef1583fa0d0a64013a536ccbcedb.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-8_jpg.rf.6db2be963e5498a08056aa880793a95a.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-7_jpg.rf.7133520829c7f365729265cb01c198b8.jpg",
-      "reason": "non_target_category:object"
-    },
-    {
-      "source": "potholes_coco",
-      "file": "train/youtube-2_jpg.rf.7b59ca8d5f97753c2cf6792958a19d7f.jpg",
+      "file": "train/youtube-29_jpg.rf.3f9a0d1a535f93184e5e95820317f598.jpg",
       "reason": "non_target_category:object"
     }
   ],
   "filtered_noise_contours": {
-    "Crack-500": 1166,
-    "DeepCrack": 38
+    "Crack-500": 2080,
+    "DeepCrack": 224
   }
 }

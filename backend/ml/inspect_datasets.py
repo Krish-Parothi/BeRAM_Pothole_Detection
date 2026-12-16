@@ -11,7 +11,7 @@ import cv2
 import numpy as np
 
 
-DATASETS_DIR = Path(__file__).resolve().parent.parent / "datasets"
+DATASETS_DIR = Path(__file__).resolve().parents[2] / "datasets"
 
 
 def inspect_coco(coco_root: Path) -> None:

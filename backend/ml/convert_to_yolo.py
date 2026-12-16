@@ -29,7 +29,7 @@ import numpy as np
 from PIL import Image
 
 
-ROOT_DIR = Path(__file__).resolve().parent.parent
+ROOT_DIR = Path(__file__).resolve().parents[2]
 DATASETS_DIR = ROOT_DIR / "datasets"
 OUTPUT_DIR = DATASETS_DIR / "unified_yolo"
 

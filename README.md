@@ -1,18 +1,13 @@
----
-title: BeRAM RoadAI — Pothole & Crack Detection
-emoji: 🛣️
-colorFrom: pink
-colorTo: purple
-sdk: docker
-app_port: 7860
----
-
 # BeRAM RoadAI — Real-Time Pothole & Crack Segmentation
 
 Real-time instance segmentation system for detecting **potholes** and **road cracks** from a live phone camera, tagging detections with GPS and severity (`minor` / `moderate` / `severe`), suppressing duplicate reports, and streaming live pins onto a map dashboard.
 
 - **GitHub Repository**: https://github.com/Krish-Parothi/BeRAM_Pothole_Detection
-- **Live App & API**: https://krish10k-beram-roadai.hf.space *(Hugging Face Spaces: `https://huggingface.co/spaces/Krish10k/beram-roadai`)*
+- **Live App & API (AWS EC2 HTTPS)**: https://13.201.168.34.sslip.io
+  - Map Dashboard: https://13.201.168.34.sslip.io/
+  - Live Phone Camera: https://13.201.168.34.sslip.io/scan
+  - Photo Upload Tester: https://13.201.168.34.sslip.io/upload
+  - API (`/predict`): `POST https://13.201.168.34.sslip.io/predict`
 - **Demo Video (3–5 min real road walk)**: *[Add Google Drive / Unlisted YouTube / Repo video link after 500m road walk]*
 
 ---

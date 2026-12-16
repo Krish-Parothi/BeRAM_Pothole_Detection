@@ -48,6 +48,8 @@ export default function LiveScanPage({
   const captureCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
+  const transportModeRef = useRef<"ws" | "http">("ws");
+  const wsFallbackTimerRef = useRef<number | null>(null);
   const inFlightRef = useRef(false);
   const runningRef = useRef(false);
   const reportingLockRef = useRef(false);
@@ -223,9 +225,7 @@ export default function LiveScanPage({
       const textW = ctx.measureText(tag).width;
       const tagY = Math.max(20, y1);
       ctx.fillStyle = palette.stroke;
-      ctx.beginPath();
-      ctx.roundRect(x1, tagY - 20, textW + 14, 20, 6);
-      ctx.fill();
+      ctx.fillRect(x1, tagY - 20, textW + 14, 20);
       ctx.fillStyle = "#ffffff";
       ctx.fillText(tag, x1 + 7, tagY - 6);
     }
@@ -345,11 +345,36 @@ export default function LiveScanPage({
     [dedupCooldownSec, dedupDistanceM, onQueueCountChange, onReportCreated]
   );
 
+  const handleInferenceResult = useCallback(
+    (dets: Detection[], inferenceMs: number | null) => {
+      setDetections(dets);
+      setLatencyMs(inferenceMs);
+      drawOverlay(dets);
+
+      const now = performance.now();
+      fpsTimestampsRef.current = fpsTimestampsRef.current.filter((t) => now - t < 1500);
+      fpsTimestampsRef.current.push(now);
+      const spanSec =
+        fpsTimestampsRef.current.length > 1
+          ? (now - fpsTimestampsRef.current[0]) / 1000
+          : 1;
+      setFps(
+        fpsTimestampsRef.current.length > 1
+          ? Number(((fpsTimestampsRef.current.length - 1) / spanSec).toFixed(1))
+          : 0
+      );
+
+      if (dets.length > 0 && autoReportRef.current) {
+        void submitReportSnapshot(dets, false);
+      }
+    },
+    [drawOverlay, submitReportSnapshot]
+  );
+
   const sendNextFrame = useCallback(() => {
     if (!runningRef.current || inFlightRef.current) return;
     const video = videoRef.current;
-    const ws = wsRef.current;
-    if (!video || !ws || ws.readyState !== WebSocket.OPEN || video.readyState < 2) {
+    if (!video || video.readyState < 2) {
       window.setTimeout(sendNextFrame, 80);
       return;
     }
@@ -368,10 +393,51 @@ export default function LiveScanPage({
     if (!ctx) return;
     ctx.drawImage(video, 0, 0, cap.width, cap.height);
 
+    if (transportModeRef.current === "ws") {
+      const ws = wsRef.current;
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        window.setTimeout(sendNextFrame, 80);
+        return;
+      }
+      inFlightRef.current = true;
+      const dataUrl = cap.toDataURL("image/jpeg", 0.72);
+      ws.send(JSON.stringify({ image_b64: dataUrl, conf: confRef.current }));
+      return;
+    }
+
+    // HTTP fallback streaming via POST /predict?live=true
     inFlightRef.current = true;
-    const dataUrl = cap.toDataURL("image/jpeg", 0.72);
-    ws.send(JSON.stringify({ image_b64: dataUrl, conf: confRef.current }));
-  }, []);
+    cap.toBlob(
+      async (blob) => {
+        if (!blob || !runningRef.current) {
+          inFlightRef.current = false;
+          return;
+        }
+        try {
+          const form = new FormData();
+          form.append("image", blob, "frame.jpg");
+          form.append("conf", String(confRef.current));
+          form.append("include_annotated", "false");
+          form.append("blur_privacy", "false");
+          form.append("live", "true");
+          const res = await fetch("/predict", { method: "POST", body: form });
+          if (res.ok) {
+            const data = await res.json();
+            handleInferenceResult(data.detections || [], data.inference_ms ?? null);
+          }
+        } catch {
+          // Transient mobile drop; keep loop alive
+        } finally {
+          inFlightRef.current = false;
+          if (runningRef.current) {
+            requestAnimationFrame(sendNextFrame);
+          }
+        }
+      },
+      "image/jpeg",
+      0.72
+    );
+  }, [handleInferenceResult]);
 
   const stopScan = useCallback(() => {
     runningRef.current = false;
@@ -381,6 +447,10 @@ export default function LiveScanPage({
     setDetections([]);
     drawOverlay([]);
 
+    if (wsFallbackTimerRef.current) {
+      window.clearTimeout(wsFallbackTimerRef.current);
+      wsFallbackTimerRef.current = null;
+    }
     if (wsRef.current) {
       wsRef.current.close();
       wsRef.current = null;
@@ -392,6 +462,21 @@ export default function LiveScanPage({
     setStatusMessage("Scanner stopped");
   }, [drawOverlay]);
 
+  const startHttpStreaming = useCallback(() => {
+    if (!runningRef.current && !streamRef.current) return;
+    if (wsFallbackTimerRef.current) {
+      window.clearTimeout(wsFallbackTimerRef.current);
+      wsFallbackTimerRef.current = null;
+    }
+    transportModeRef.current = "http";
+    runningRef.current = true;
+    inFlightRef.current = false;
+    setCameraError(null);
+    setScanning(true);
+    setStatusMessage("Scanning live (HTTPS fallback mode)...");
+    sendNextFrame();
+  }, [sendNextFrame]);
+
   const startScan = async () => {
     setCameraError(null);
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -401,25 +486,46 @@ export default function LiveScanPage({
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: { ideal: "environment" },
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-        },
-        audio: false,
-      });
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          },
+          audio: false,
+        });
+      } catch (camErr) {
+        // Retry generic video constraints if exact/ideal rear constraint fails on device
+        if (camErr instanceof DOMException && camErr.name === "NotAllowedError") {
+          throw camErr;
+        }
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      }
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         await videoRef.current.play();
       }
 
+      transportModeRef.current = "ws";
       const proto = window.location.protocol === "https:" ? "wss" : "ws";
       const ws = new WebSocket(`${proto}://${window.location.host}/ws/stream`);
       wsRef.current = ws;
 
+      wsFallbackTimerRef.current = window.setTimeout(() => {
+        if (ws.readyState !== WebSocket.OPEN && streamRef.current) {
+          ws.close();
+          startHttpStreaming();
+        }
+      }, 2500);
+
       ws.onopen = () => {
+        if (wsFallbackTimerRef.current) {
+          window.clearTimeout(wsFallbackTimerRef.current);
+          wsFallbackTimerRef.current = null;
+        }
         runningRef.current = true;
         inFlightRef.current = false;
         setScanning(true);
@@ -430,39 +536,22 @@ export default function LiveScanPage({
       ws.onmessage = (event) => {
         inFlightRef.current = false;
         const data = JSON.parse(event.data);
-        const dets: Detection[] = data.detections || [];
-        setDetections(dets);
-        setLatencyMs(data.inference_ms ?? null);
-        drawOverlay(dets);
-
-        // Compute rolling live FPS over last 1.5s
-        const now = performance.now();
-        fpsTimestampsRef.current = fpsTimestampsRef.current.filter((t) => now - t < 1500);
-        fpsTimestampsRef.current.push(now);
-        const spanSec =
-          fpsTimestampsRef.current.length > 1
-            ? (now - fpsTimestampsRef.current[0]) / 1000
-            : 1;
-        setFps(
-          fpsTimestampsRef.current.length > 1
-            ? Number(((fpsTimestampsRef.current.length - 1) / spanSec).toFixed(1))
-            : 0
-        );
-
-        if (dets.length > 0 && autoReportRef.current) {
-          void submitReportSnapshot(dets, false);
-        }
+        handleInferenceResult(data.detections || [], data.inference_ms ?? null);
         if (runningRef.current) {
           requestAnimationFrame(sendNextFrame);
         }
       };
 
       ws.onerror = () => {
-        setCameraError("Live stream WebSocket error. Check backend connection.");
+        if (transportModeRef.current === "ws" && streamRef.current) {
+          startHttpStreaming();
+        }
       };
 
       ws.onclose = () => {
-        if (runningRef.current) stopScan();
+        if (transportModeRef.current === "ws" && streamRef.current && runningRef.current) {
+          startHttpStreaming();
+        }
       };
     } catch (err) {
       setCameraError(err instanceof Error ? err.message : "Could not open camera");

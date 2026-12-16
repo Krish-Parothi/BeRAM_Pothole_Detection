@@ -40,6 +40,15 @@ export default function App() {
     void fetchReports();
   }, [fetchReports]);
 
+  // Fallback polling every 3s if WebSocket is blocked by mobile carrier/proxy
+  useEffect(() => {
+    if (wsConnected) return;
+    const timer = window.setInterval(() => {
+      void fetchReports();
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [wsConnected, fetchReports]);
+
   // Live dashboard WebSocket for zero-refresh pin updates
   useEffect(() => {
     let ws: WebSocket | null = null;

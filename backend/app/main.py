@@ -122,6 +122,7 @@ async def predict(
     conf: float = Form(default=DEFAULT_CONF),
     include_annotated: bool = Form(default=True),
     blur_privacy: bool = Form(default=True),
+    live: bool = Form(default=False),
 ) -> dict[str, Any]:
     """Run segmentation inference on an uploaded image (and optional GPS coordinates)."""
     det = get_detector()
@@ -131,7 +132,7 @@ async def predict(
     result = det.predict(
         img_bgr,
         conf=conf,
-        live=False,
+        live=live,
         blur_privacy=blur_privacy,
         render_annotated=include_annotated,
     )

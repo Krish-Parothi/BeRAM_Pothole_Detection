@@ -160,7 +160,7 @@ class RoadDefectDetector:
                 image_bgr,
                 imgsz=imgsz,
                 conf=conf,
-                iou=0.45,
+                iou=0.60,
                 device=self.device,
                 verbose=False,
             )

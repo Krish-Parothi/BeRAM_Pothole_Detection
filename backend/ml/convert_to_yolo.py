@@ -39,9 +39,9 @@ RANDOM_SEED = 42
 CLASS_NAMES = {0: "pothole", 1: "crack"}
 
 # Quality / balance caps to prevent over-represented scenes or patches from dominating
-MAX_POTHOLE_VARIANTS_TRAIN = 3
+MAX_POTHOLE_VARIANTS_TRAIN = 4
 MAX_POTHOLE_VARIANTS_EVAL = 1
-MAX_CRACK500_CROPS_PER_PARENT = 4
+MAX_CRACK500_CROPS_PER_PARENT = 3
 
 
 @dataclass
@@ -161,8 +161,12 @@ def mask_to_polygons(
     source_name: str,
     log: ConversionLog,
 ) -> list[list[float]]:
-    """Convert a binary uint8 (0/255) mask into simplified yet faithful YOLO polygons."""
-    contours, hier = cv2.findContours(binary_mask, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
+    """Convert a binary uint8 (0/255) mask into simplified, gap-bridged YOLO polygons."""
+    # Bridge tiny 2-4px mask gaps so single cracks don't shatter into 15+ fragments
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
+    closed_mask = cv2.morphologyEx(binary_mask, cv2.MORPH_CLOSE, kernel)
+
+    contours, hier = cv2.findContours(closed_mask, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
     if hier is None or len(contours) == 0:
         return []
     hier = hier[0]
@@ -185,18 +189,18 @@ def mask_to_polygons(
 
         area = cv2.contourArea(c)
         arc = cv2.arcLength(c, True)
-        if len(c) < 3 or (area < 4.0 and arc < 8.0):
+        if len(c) < 3 or (area < 20.0 and arc < 18.0):
             log.filtered_noise_contours[source_name] += 1
             continue
 
-        c_approx = cv2.approxPolyDP(c, 0.6, True)
+        c_approx = cv2.approxPolyDP(c, 0.7, True)
         pts = c_approx.reshape(-1, 2) if len(c_approx) >= 3 else c.reshape(-1, 2)
 
         child = hier[idx][2]
         while child != -1:
             hc = contours[child]
-            if len(hc) >= 3 and cv2.contourArea(hc) >= 3.0:
-                hc_approx = cv2.approxPolyDP(hc, 0.6, True)
+            if len(hc) >= 3 and cv2.contourArea(hc) >= 4.0:
+                hc_approx = cv2.approxPolyDP(hc, 0.7, True)
                 h_pts = hc_approx.reshape(-1, 2) if len(hc_approx) >= 3 else hc.reshape(-1, 2)
                 pts = merge_hole(pts, h_pts)
             else:

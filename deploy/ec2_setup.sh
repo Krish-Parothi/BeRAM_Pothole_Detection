@@ -107,3 +107,4 @@ echo "Open on Laptop & Phone (HTTPS): https://${DOMAIN}"
 echo "Live Camera Scanner:            https://${DOMAIN}/scan"
 echo "API Predict Endpoint:           https://${DOMAIN}/predict"
 echo "================================================================"
+

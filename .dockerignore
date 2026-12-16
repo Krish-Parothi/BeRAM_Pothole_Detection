@@ -1,0 +1,14 @@
+.git
+.venv
+datasets
+runs
+frontend/node_modules
+backend/.venv
+backend/data
+backend/ml
+backend/training_artifacts
+*.mp4
+*.mov
+*.db
+*.sqlite3
+__pycache__

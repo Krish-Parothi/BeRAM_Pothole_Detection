@@ -16,44 +16,44 @@ Real-time instance segmentation system for detecting **potholes** and **road cra
 
 | Dataset | Class Mapped | License | Cleaned Images Used | Source |
 | --- | --- | --- | ---: | --- |
-| `potholes_dataset-coco-segmentation` | `0: pothole` | CC BY 4.0 | 493 | [Roboflow Universe](https://universe.roboflow.com/yolov8-hzrxo/potholes_data) |
+| `potholes_dataset-coco-segmentation` | `0: pothole` | CC BY 4.0 | 565 | [Roboflow Universe](https://universe.roboflow.com/yolov8-hzrxo/potholes_data) |
 | `keremberke/pothole-segmentation` | `0: pothole` | CC BY 4.0 | 89 | [Hugging Face](https://huggingface.co/datasets/keremberke/pothole-segmentation) |
-| `Crack-500` | `1: crack` | Research / Academic (CRACK500) | 1,763 | [fyangneil/pavement-crack-detection](https://github.com/fyangneil/pavement-crack-detection) |
+| `Crack-500` | `1: crack` | Research / Academic (CRACK500) | 1,324 | [fyangneil/pavement-crack-detection](https://github.com/fyangneil/pavement-crack-detection) |
 | `DeepCrack` | `1: crack` | Research / Academic (Wuhan Univ.) | 537 | [yhlleo/DeepCrack](https://github.com/yhlleo/DeepCrack) |
-| **Unified Dataset (`datasets/unified_yolo/`)** | **pothole + crack** | **Mixed (70% / 20% / 10% group-split)** | **2,882** | Built via [convert_to_yolo.py](backend/ml/convert_to_yolo.py) |
+| **Unified Dataset (`datasets/unified_yolo/`)** | **pothole + crack** | **Mixed (70% / 20% / 10% group-split)** | **2,515** | Built via [convert_to_yolo.py](backend/ml/convert_to_yolo.py) |
 
 ### How Datasets Were Combined & Cleaned
-- **Format unification**: Converted COCO polygon annotations (`pothole`) and binary crack masks (`cv2.RETR_TREE` + interior hole bridging + `0.6px` `approxPolyDP`) into unified YOLOv8 segmentation polygon labels (`0: pothole`, `1: crack`). Polygon-vs-mask IoU averaged `0.9915` on `Crack-500` and `0.9747` on `DeepCrack`.
+- **Format unification**: Converted COCO polygon annotations (`pothole`) and binary crack masks (`5×5` ellipse `cv2.MORPH_CLOSE` gap-bridging + `cv2.RETR_TREE` + interior hole splicing + `0.7px` `approxPolyDP`, filtering sub-20px² noise) into unified YOLOv8 segmentation polygon labels (`0: pothole`, `1: crack`). Polygon-vs-mask IoU averaged `0.9803` on `Crack-500` and `0.9465` on `DeepCrack`.
 - **Leakage prevention & quality filtering**:
-  - Excluded `1,623` Roboflow pre-rotated black-border images, `53` exact MD5 duplicates, and `4` non-target/empty images (`object` category annotations discarded and logged).
-  - Grouped augmented variants (`*.rf.*`) and cropped patches (`Crack-500`, `DeepCrack`) by original source photo **before** randomly splitting `2,103` train / `531` val / `248` test (`0` group overlaps, `0` MD5 overlaps across splits).
-  - Capped redundant variants/crops per parent photo so `val` and `test` evaluate on distinct unseen scenes (`1` clean pothole variant per stem in `val`/`test`).
+  - Excluded `1,623` Roboflow pre-rotated black-border images, `53` exact MD5 duplicates, and `4` non-target/empty images (`3` `object` category annotations discarded and logged).
+  - Grouped augmented variants (`*.rf.*`) and cropped patches (`Crack-500`, `DeepCrack`) by original source photo **before** randomly splitting `1,871` train / `440` val / `204` test (`0` group overlaps, `0` MD5 overlaps across splits).
+  - Capped redundant variants/crops per parent photo (`394` pothole variants, `2,039` `Crack-500` crops) so `val` and `test` evaluate on distinct unseen scenes.
 - Full conversion audit: [backend/ml/conversion_report.md](backend/ml/conversion_report.md).
 
 ---
 
 ## 2. Model, Training & Test Results
 
-- **Model**: `YOLOv8s-seg` (`yolov8s-seg.pt`, COCO pretrained initialization, `mask_ratio=2` for sharper thin-crack `320×320` mask prototypes).
-- **Hardware & Schedule**: Trained on `NVIDIA GeForce RTX 4060 Laptop GPU` for **`60` epochs** (`imgsz=640`, `optimizer="auto"`, cosine LR, `patience=0` to guarantee `>= 50` epochs while saving `best.pt` at peak validation fitness).
+- **Model**: `YOLOv8s-seg` (`yolov8s-seg.pt`, COCO pretrained initialization, `mask_ratio=2` for sharper `384×384` mask prototypes at `768px`, and `overlap_mask=False` so overlapping cracks keep independent mask loss).
+- **Hardware & Schedule**: Trained on `NVIDIA GeForce RTX 4060 Laptop GPU` for **`75` epochs** (`imgsz=768`, `batch=8`, `optimizer="auto"`, cosine LR, `patience=0` to guarantee `>= 50` epochs while saving `best.pt` at peak validation segmentation fitness).
 - **Train-Only Augmentations**:
-  - `fliplr=0.5` (horizontal road mirror without inverting gravity)
-  - `mosaic=1.0` (`close_mosaic=10`) & `copy_paste=0.15` (multi-scale context & higher defect instance density)
+  - `fliplr=0.5`, `flipud=0.0` (horizontal road mirror without inverting gravity)
+  - `mosaic=1.0` (`close_mosaic=15`) & `copy_paste=0.20` (multi-scale context & higher defect instance density)
   - `scale=0.5`, `translate=0.1` (camera distance/angle variation while walking)
   - `hsv_h=0.015`, `hsv_s=0.5`, `hsv_v=0.35`, Albumentations `RandomBrightnessContrast(p=0.25)`, `CLAHE(p=0.1)` (sunlight, shadows, wet/dry asphalt)
-  - Albumentations `MotionBlur(blur_limit=(3, 7), p=0.15)` (handheld walking camera shake)
+  - Albumentations `MotionBlur(blur_limit=(3, 5), p=0.10)` (handheld walking camera shake without erasing thin cracks)
 
-### Held-Out Test Set Metrics (`248` images)
+### Held-Out Test Set Metrics (`204` images, `imgsz=768`)
 
 | Class | Mask mAP@50 | Mask mAP@50-95 | Box mAP@50 | Mask Precision | Mask Recall |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **All Classes** | **48.25%** | **23.33%** | **52.89%** | — | — |
-| `pothole` (`0`) | **60.63%** | **34.41%** | 61.87% | 62.73% | 62.75% |
-| `crack` (`1`) | **35.86%** | **12.24%** | 43.91% | 74.81% | 30.33% |
+| **All Classes** | **50.49%** | **23.72%** | **56.92%** | — | — |
+| `pothole` (`0`) | **60.61%** | **34.31%** | **61.61%** | 69.81% | 64.71% |
+| `crack` (`1`) | **40.37%** | **13.13%** | **52.23%** | 75.31% | 32.21% |
 
-- **Per-class analysis**: Compact potholes achieve `60.63%` Mask mAP@50 (`92%` detection in normalized confusion matrix). Cracks are thin branching structures occupying a small fraction of their bounding boxes and often break into multiple disconnected ground-truth contours in `Crack-500`/`DeepCrack` — so even when `crack` achieves `74.81%` mask precision and `43.91%` box mAP@50, minor boundary shifts drop instance-level Mask IoU below `0.50`.
-- **Speed**: **`86.94 FPS`** on RTX 4060 (`640px`), **`12.05 FPS`** on 2-CPU PyTorch (`416px`).
-- **Submitted Training Files** ([backend/training_artifacts/](backend/training_artifacts)): `results.png`, `confusion_matrix.png`, `val_predictions.jpg`, `best.pt`, `training_report.md`.
+- **Per-class analysis**: Compact potholes achieve `60.61%` Mask mAP@50 (`87%` accuracy in normalized confusion matrix, `0%` cross-class confusion). Cracks achieve `83%` true class accuracy, `75.31%` mask precision, and `52.23%` Box mAP@50 (`49.07%` Box Recall), while `40.37%` Mask mAP@50 reflects how thin 2–5px hairline cracks suffer from small 1–2px boundary shifts dropping strict Mask IoU below `0.50`.
+- **Speed**: **`76.88 FPS`** on RTX 4060 (`768px`, `val`/`test` benchmark); live CPU server uses `LIVE_IMGSZ=480` ([config.py](backend/app/config.py)).
+- **Submitted Training Files** ([backend/training_artifacts/](backend/training_artifacts)): `results.png`, `confusion_matrix.png`, `confusion_matrix_normalized.png`, `val_predictions.jpg`, `best.pt`, `training_report.md`.
 
 ---
 

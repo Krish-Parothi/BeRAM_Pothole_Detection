@@ -31,11 +31,11 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Evaluate best.pt on test split and generate training_report.md.")
     parser.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS, help="Path to trained best.pt.")
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA_YAML, help="Path to unified data.yaml.")
-    parser.add_argument("--imgsz", type=int, default=640, help="Evaluation image size.")
-    parser.add_argument("--batch", type=int, default=16, help="Evaluation batch size.")
+    parser.add_argument("--imgsz", type=int, default=768, help="Evaluation image size.")
+    parser.add_argument("--batch", type=int, default=8, help="Evaluation batch size.")
     parser.add_argument("--device", default="0", help="CUDA device id ('0') or 'cpu'.")
     parser.add_argument("--conf", type=float, default=0.25, help="Confidence threshold for visual sample grid.")
-    parser.add_argument("--epochs-trained", type=int, default=60, help="Epochs trained (logged in report).")
+    parser.add_argument("--epochs-trained", type=int, default=75, help="Epochs trained (logged in report).")
     return parser.parse_args()
 
 
@@ -74,8 +74,8 @@ def build_test_predictions_collage(
     rows: int = 2,
 ) -> None:
     """Create val_predictions.jpg showing test images with predicted segmentation masks."""
-    pothole_imgs = [p for p in test_images if p.name.startswith("pothole_")]
-    crack_imgs = [p for p in test_images if not p.name.startswith("pothole_")]
+    pothole_imgs = [p for p in test_images if p.name.startswith(("pothole_", "kb_"))]
+    crack_imgs = [p for p in test_images if p.name.startswith(("c500_", "dc_"))]
     half = (cols * rows) // 2
     selected = pothole_imgs[:half] + crack_imgs[: (cols * rows - half)]
     if len(selected) < cols * rows:
@@ -84,7 +84,7 @@ def build_test_predictions_collage(
     tiles: list[np.ndarray] = []
     tile_w, tile_h = 512, 512
     for img_path in selected:
-        res = model.predict(str(img_path), imgsz=imgsz, conf=conf, device=device, verbose=False)[0]
+        res = model.predict(str(img_path), imgsz=imgsz, conf=conf, iou=0.60, device=device, verbose=False)[0]
         plotted = res.plot(boxes=True, masks=True, labels=True)
         tiles.append(cv2.resize(plotted, (tile_w, tile_h)))
 
@@ -139,10 +139,10 @@ def write_training_report(
 
 ## 3. Augmentations Applied (Train Split Only)
 - **Horizontal Flip** (`fliplr=0.5`): Simulates mirrored road viewpoints without inverting gravity (`flipud=0.0`).
-- **Mosaic & Copy-Paste** (`mosaic=1.0`, `copy_paste=0.15`): Exposes the model to multi-scale road patches and increases pothole/crack instance density.
+- **Mosaic & Copy-Paste** (`mosaic=1.0`, `close_mosaic=15`, `copy_paste=0.20`): Exposes the model to multi-scale road patches and increases pothole/crack instance density.
 - **Scale & Translation** (`scale=0.5`, `translate=0.1`): Handles varying camera-to-ground distance while walking.
 - **Brightness / Contrast / HSV** (`hsv_v=0.35`, `hsv_s=0.5`, `RandomBrightnessContrast`, `CLAHE`): Adapts to harsh sunlight, tree shadows, and wet/dry asphalt.
-- **Motion Blur** (`Albumentations.MotionBlur(blur_limit=(3, 7), p=0.15)`): Models handheld camera blur while walking without erasing thin cracks.
+- **Motion Blur** (`Albumentations.MotionBlur(blur_limit=(3, 5), p=0.10)`): Models handheld camera blur while walking without erasing thin hairline cracks.
 
 ## 4. Test Set Results (`datasets/unified_yolo/images/test`, {n_test} images)
 

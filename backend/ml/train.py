@@ -76,8 +76,8 @@ def verify_dataset_config(data_yaml: Path) -> None:
 def build_albumentations_transforms() -> list[A.BasicTransform]:
     """Custom Albumentations pipeline injected into Ultralytics YOLOv8-seg training."""
     return [
-        # Simulates walking phone camera shake while preserving thin crack edges
-        A.MotionBlur(blur_limit=(3, 7), p=0.15),
+        # Gentle walking-camera motion blur that preserves thin 1-2px hairline cracks
+        A.MotionBlur(blur_limit=(3, 5), p=0.10),
         # Lighting / shadow / asphalt contrast variations outdoors
         A.RandomBrightnessContrast(brightness_limit=0.15, contrast_limit=0.2, p=0.25),
         A.CLAHE(clip_limit=2.0, p=0.1),
@@ -88,13 +88,13 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Train YOLOv8s-seg on unified pothole/crack dataset.")
     parser.add_argument("--model", default="yolov8s-seg.pt", help="Pretrained COCO segmentation checkpoint.")
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA_YAML, help="Path to unified data.yaml.")
-    parser.add_argument("--epochs", type=int, default=60, help="Total training epochs (minimum 50 required).")
+    parser.add_argument("--epochs", type=int, default=75, help="Total training epochs (minimum 50 required).")
     parser.add_argument("--patience", type=int, default=0, help="Early stopping patience (0 disables early stop).")
-    parser.add_argument("--batch", type=int, default=16, help="Batch size (16 fits 8GB VRAM at imgsz=640).")
-    parser.add_argument("--imgsz", type=int, default=640, help="Input image size.")
+    parser.add_argument("--batch", type=int, default=8, help="Batch size (8 fits 8GB VRAM at imgsz=768).")
+    parser.add_argument("--imgsz", type=int, default=768, help="Input image size (768px preserves thin cracks).")
     parser.add_argument("--workers", type=int, default=4, help="DataLoader worker count.")
     parser.add_argument("--device", default="0", help="CUDA device id ('0') or 'cpu'.")
-    parser.add_argument("--name", default="beram_yolov8s_seg_v2", help="Run name under runs/segment/.")
+    parser.add_argument("--name", default="beram_yolov8s_seg_v3", help="Run name under runs/segment/.")
     parser.add_argument("--resume", action="store_true", help="Resume training from last.pt of --name.")
     parser.add_argument("--export-onnx", action="store_true", help="Export best.pt to ONNX after training.")
     parser.add_argument("--skip-test-eval", action="store_true", help="Skip automatic test-set evaluation after training.")
@@ -168,8 +168,8 @@ def main() -> None:
             fliplr=0.5,
             flipud=0.0,
             mosaic=1.0,
-            close_mosaic=10,
-            copy_paste=0.15,
+            close_mosaic=15,
+            copy_paste=0.20,
             scale=0.5,
             translate=0.1,
             degrees=0.0,

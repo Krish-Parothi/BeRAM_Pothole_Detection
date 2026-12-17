@@ -163,6 +163,7 @@ def main() -> None:
             cos_lr=True,
             amp=True,
             mask_ratio=2,
+            overlap_mask=False,
             seed=42,
             # Built-in YOLO geometric & photometric augmentations (train split only)
             fliplr=0.5,

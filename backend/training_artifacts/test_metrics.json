@@ -1,34 +1,34 @@
 {
   "weights": "C:\\BeRAM_Pothole_Detection\\backend\\weights\\best.pt",
   "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
-  "imgsz": 640,
-  "fps": 86.94,
+  "imgsz": 768,
+  "fps": 76.88,
   "overall": {
-    "box_map50": 0.5289,
-    "box_map50_95": 0.3233,
-    "mask_map50": 0.4825,
-    "mask_map50_95": 0.2333
+    "box_map50": 0.5692,
+    "box_map50_95": 0.3632,
+    "mask_map50": 0.5049,
+    "mask_map50_95": 0.2372
   },
   "per_class": {
     "pothole": {
-      "box_precision": 0.6262,
-      "box_recall": 0.6275,
-      "box_map50": 0.6187,
-      "box_map50_95": 0.3808,
-      "mask_precision": 0.6273,
-      "mask_recall": 0.6275,
-      "mask_map50": 0.6063,
-      "mask_map50_95": 0.3441
+      "box_precision": 0.5911,
+      "box_recall": 0.6863,
+      "box_map50": 0.6161,
+      "box_map50_95": 0.4123,
+      "mask_precision": 0.6981,
+      "mask_recall": 0.6471,
+      "mask_map50": 0.6061,
+      "mask_map50_95": 0.3431
     },
     "crack": {
-      "box_precision": 0.8084,
-      "box_recall": 0.3286,
-      "box_map50": 0.4391,
-      "box_map50_95": 0.2658,
-      "mask_precision": 0.7481,
-      "mask_recall": 0.3033,
-      "mask_map50": 0.3586,
-      "mask_map50_95": 0.1224
+      "box_precision": 0.6844,
+      "box_recall": 0.4907,
+      "box_map50": 0.5223,
+      "box_map50_95": 0.3141,
+      "mask_precision": 0.7531,
+      "mask_recall": 0.3221,
+      "mask_map50": 0.4037,
+      "mask_map50_95": 0.1313
     }
   }
 }

@@ -1,2 +1,2 @@
 NEW_IP=$(curl -s http://checkip.amazonaws.com)
-echo "${NEW_IP}.sslip.io { reverse_proxy 127.0.0.1:8000 }" | sudo tee /etc/caddy/Caddyfile && sudo systemctl restart caddy && echo "https://${NEW_IP}.sslip.io"
+printf '%s\n' "${NEW_IP}.sslip.io {" "    reverse_proxy 127.0.0.1:8000" "}" | sudo tee /etc/caddy/Caddyfile && sudo systemctl restart caddy && echo "https://${NEW_IP}.sslip.io"

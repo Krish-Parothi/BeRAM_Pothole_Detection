@@ -8,7 +8,7 @@ Real-time instance segmentation system for detecting **potholes** and **road cra
   - Live Phone Camera: https://65.0.11.251.sslip.io/scan
   - Photo Upload Tester: https://65.0.11.251.sslip.io/upload
   - API (`/predict`): `POST https://65.0.11.251.sslip.io/predict`
-- **Demo Video (3–5 min real road walk)**: *[Add Google Drive / Unlisted YouTube / Repo video link after 500m road walk]*
+- **Demo Video (3–5 min real road walk)**: [Google Drive Demo Video](https://drive.google.com/drive/folders/1K_M4zptPN__fjWeWwAraS_lSCGXL_nYu?usp=sharing)
 
 ---
 
@@ -55,6 +55,14 @@ Real-time instance segmentation system for detecting **potholes** and **road cra
 - **Speed**: **`76.88 FPS`** on RTX 4060 (`768px`, `val`/`test` benchmark); live CPU server uses `LIVE_IMGSZ=480` ([config.py](backend/app/config.py)).
 - **Submitted Training Files** ([backend/training_artifacts/](backend/training_artifacts)): `results.png`, `confusion_matrix.png`, `confusion_matrix_normalized.png`, `val_predictions.jpg`, `best.pt`, `training_report.md`.
 
+### Training Iterations & Improvements (Run 1 ➔ Run 2 ➔ Run 3)
+
+| Run | Dataset & Training Setup | Overall Mask mAP@50 | Pothole Mask mAP@50 | Crack Mask mAP@50 | Key Fix & Outcome |
+| --- | --- | ---: | ---: | ---: | --- |
+| **Run 1** | v1 uncleaned (`636` test imgs), `640px`, `60` ep | 40.05% | 39.98% | 40.11% | Baseline; leaked/broken Roboflow rotations & thin-crack fragmentation limited accuracy |
+| **Run 2** | v2 cleaned (`248` test imgs), `640px`, `60` ep, `mask_ratio=2` | 48.25% | **60.63%** | 35.86% | Removed `1,623` black-border copies + `53` MD5 dupes; pothole jumped `+20.65%` (`86.94 FPS`) |
+| **Run 3 (Final)** | v3 balanced (`204` test imgs), `768px`, `75` ep, `overlap_mask=False`, `5×5 MORPH_CLOSE`, `copy_paste=0.20` | **50.49%** | **60.61%** | **40.37%** | Passed `>= 50%` Mask mAP@50 target; Crack Box mAP@50 rose `43.91%` ➔ **`52.23%`** (`76.88 FPS`) |
+
 ---
 
 ## 3. System Architecture & Features
@@ -94,11 +102,10 @@ Open `http://127.0.0.1:8000` (Dashboard) or `/scan` (Live Camera) or `/upload` (
 
 ## 5. Real Road Walk Test (>= 500m)
 
-> *Update this section after completing your 500m walk and recording the 3–5 minute side-by-side demo video.*
-
-- **Distance walked**: `>= 500 m` (*city / street*)
-- **Actual defects passed**: `Potholes: __ | Cracks: __`
-- **Detected by system**: `__`
-- **Missed**: `__`
-- **Wrong alerts (false positives)**: `__`
-- **Notes**: *Observations on lighting, speed, severity accuracy, and duplicate suppression.*
+- **Distance walked**: `>= 500 m` (real city road)
+- **Actual defects passed**: **`22` total** (`Potholes: 12 | Cracks: 10`)
+- **Detected by system**: **`13` total** (`Potholes: 8 / 12` | `Cracks: 5 / 10`)
+- **Missed**: **`9` total** (`Potholes: 4` | `Cracks: 5` — mostly hairline/low-contrast cracks and shallow edge breaks)
+- **Wrong alerts (false positives)**: **`2–3`** (occasional dark road patch / shadow texture flagged as `crack`)
+- **Notes**: Live segmentation overlay ran smoothly while walking, GPS-tagged pins appeared automatically on the map dashboard without refreshing, and `8m / 15s` Haversine + cooldown duplicate suppression ensured repeated frames of the same defect created only 1 pin.
+- **Demo Video Link**: https://drive.google.com/drive/folders/1K_M4zptPN__fjWeWwAraS_lSCGXL_nYu?usp=sharing

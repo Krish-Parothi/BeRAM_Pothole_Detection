@@ -3,11 +3,11 @@
 Real-time instance segmentation system for detecting **potholes** and **road cracks** from a live phone camera, tagging detections with GPS and severity (`minor` / `moderate` / `severe`), suppressing duplicate reports, and streaming live pins onto a map dashboard.
 
 - **GitHub Repository**: https://github.com/Krish-Parothi/BeRAM_Pothole_Detection
-- **Live App & API (AWS EC2 HTTPS)**: https://65.0.11.251.sslip.io
-  - Map Dashboard: https://65.0.11.251.sslip.io/
-  - Live Phone Camera: https://65.0.11.251.sslip.io/scan
-  - Photo Upload Tester: https://65.0.11.251.sslip.io/upload
-  - API (`/predict`): `POST https://65.0.11.251.sslip.io/predict`
+- **Live App & API (AWS EC2 HTTPS)**: https://65.1.147.8.sslip.io
+  - Map Dashboard: https://65.1.147.8.sslip.io/
+  - Live Phone Camera: https://65.1.147.8.sslip.io/scan
+  - Photo Upload Tester: https://65.1.147.8.sslip.io/upload
+  - API (`/predict`): `POST https://65.1.147.8.sslip.io/predict`
 - **Demo Video (3–5 min real road walk)**: [Google Drive Demo Video](https://drive.google.com/drive/folders/1K_M4zptPN__fjWeWwAraS_lSCGXL_nYu?usp=sharing)
 
 ---
